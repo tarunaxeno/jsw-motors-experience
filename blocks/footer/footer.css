@@ -1,0 +1,1182 @@
+/* Footer (default) */
+footer .footer {
+  --footer-bg-base: #020303;
+  --footer-radius: 0px;
+  --footer-text-color: var(--color-white);
+  --footer-copyright-color: rgb(255 255 255 / 64%);
+  --footer-muted-color: rgb(255 255 255 / 50%);
+  --footer-link-color: rgb(255 255 255 / 62%);
+  --footer-social-bg: rgb(255 255 255 / 10%);
+  --footer-social-hover-bg: rgb(255 255 255 / 20%);
+  --footer-social-size: 48px;
+  --footer-social-radius: 12px;
+  --footer-social-gap: 6.33px;
+  --footer-btn-radius: 13.5px;
+  --footer-pad-x: 24px;
+  --footer-pad-right: 24px;
+  --footer-pad-y: 62.4px;
+
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 804 / 768;
+  padding: var(--footer-pad-y) 0 0;
+  overflow: hidden;
+  color: var(--footer-text-color);
+
+  /* WebP (q95, ~8 KB) of the original 131 KB PNG — same look, far less to download */
+  background: var(--footer-bg-base) url('./footer-bg-mobile.webp') top center / cover no-repeat;
+
+  @media (width >= 900px) {
+    --footer-bg-base: var(--color-black);
+    --footer-social-gap: 8px;
+    --footer-pad-x: 73px;
+    --footer-pad-right: 72px;
+    --footer-pad-y: 48.6px;
+
+    aspect-ratio: 1728 / 482;
+    border-radius: var(--footer-radius) var(--footer-radius) 0 0;
+    background-image: url('./footer-bg-desktop.webp');
+  }
+
+  .inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 13px;
+    margin: 0 var(--footer-pad-right) 0 var(--footer-pad-x);
+
+    @media (width >= 900px) {
+      flex-wrap: nowrap;
+      gap: 24px;
+    }
+  }
+
+  .start,
+  .end {
+    display: contents;
+
+    @media (width >= 900px) {
+      display: flex;
+      flex: 1 1 0;
+    }
+  }
+
+  .start {
+    @media (width >= 900px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 17.4px;
+    }
+  }
+
+  .end {
+    @media (width >= 900px) {
+      justify-content: flex-end;
+    }
+  }
+
+  .meta {
+    flex: 1 1 0;
+    order: 2;
+    min-width: 0;
+
+    @media (width >= 900px) {
+      flex: none;
+    }
+  }
+
+  .copyright {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8px;
+    font-family: var(--font-family-base);
+    font-size: 14px;
+    line-height: 19px;
+    letter-spacing: -0.28px;
+    color: var(--footer-copyright-color);
+
+    @media (width >= 900px) {
+      gap: 0;
+      font-size: 18px;
+      line-height: 24px;
+      letter-spacing: -0.36px;
+      color: var(--footer-text-color);
+    }
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .start {
+      @media (width >= 900px) {
+        gap: 28.6px;
+      }
+    }
+
+    .copyright {
+      gap: 10.8px;
+
+      .line {
+        text-box: trim-both cap alphabetic;
+      }
+    }
+  }
+
+  /* legal links (privacy, terms, ...) stacked one above another; a single
+     link sits exactly where it did on its own */
+  .legal {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    order: 6;
+    margin-top: 32px;
+
+    @media (width >= 900px) {
+      flex: none;
+      align-items: flex-start;
+      margin-top: 0;
+    }
+  }
+
+  .privacy {
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: 14px;
+    line-height: 10px;
+    letter-spacing: 0.14px;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--footer-muted-color);
+    transition: color 0.2s ease-out;
+
+    &:hover,
+    &:focus {
+      color: var(--footer-text-color);
+    }
+
+    @media (width >= 900px) {
+      margin-left: -4px;
+      text-align: left;
+    }
+  }
+
+  .cta {
+    display: flex;
+    flex: 0 0 100%;
+    order: 5;
+    margin-top: 53px;
+
+    @media (width >= 900px) {
+      display: block;
+      flex: none;
+      order: 0;
+      margin-top: 0;
+    }
+  }
+
+  .register {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10.8px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 12px;
+    font-family: var(--font-family-base);
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: -0.28px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--footer-text-color);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease-out, color 0.2s ease-out;
+
+    &::after {
+      content: '';
+      flex: none;
+      width: 16px;
+      height: 16px;
+      background:
+        linear-gradient(currentcolor, currentcolor) center / 8px 1px no-repeat,
+        linear-gradient(currentcolor, currentcolor) center / 1px 8px no-repeat;
+    }
+
+    &.plain {
+      &:hover,
+      &:focus-visible {
+        color: var(--footer-text-color);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    @media (width >= 900px) {
+      justify-content: center;
+      width: auto;
+      height: 48.6px;
+      padding: 16.2px 18.9px 16.2px 13.5px;
+      border-radius: var(--footer-btn-radius);
+      font-size: 20px;
+      letter-spacing: -0.8px;
+
+      &::before {
+        content: '';
+        flex: none;
+        width: 16.2px;
+        height: 16.2px;
+        background-color: currentcolor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  .social {
+    display: flex;
+    flex: none;
+    order: 3;
+    gap: var(--footer-social-gap);
+
+    @media (width >= 900px) {
+      order: 0;
+    }
+  }
+
+  .channel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--footer-social-size);
+    height: var(--footer-social-size);
+    border-radius: var(--footer-social-radius);
+    color: var(--footer-text-color);
+    text-decoration: none;
+    background: var(--footer-social-bg);
+    cursor: pointer;
+    transition: background-color 0.2s ease-out;
+
+    &:hover,
+    &:focus {
+      background: var(--footer-social-hover-bg);
+    }
+
+    .icon {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+    }
+
+    .symbol {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  /* Explore */
+  &.explore {
+    --f-u: clamp(0.85px, 100vw / 375, 1px);
+
+    /* a gradient from black into teal, its stops sampled for a smooth blend */
+    --footer-explore-bg: linear-gradient(
+      180deg,
+      #000 0%,
+      rgb(3 7 8) 15%,
+      rgb(4 16 18) 25%,
+      rgb(5 35 40) 40%,
+      rgb(5 52 60) 50%,
+      rgb(7 74 85) 60%,
+      rgb(12 99 113) 70%,
+      rgb(46 122 133) 80%,
+      rgb(80 143 153) 90%,
+      rgb(116 167 175) 100%
+    );
+
+    aspect-ratio: auto;
+    padding: calc(27 * var(--f-u)) 0 calc(29 * var(--f-u));
+    background: var(--color-black) var(--footer-explore-bg);
+
+    @media (width >= 900px) {
+      --f-u: min(100vw / 1280, 1.5px);
+
+      aspect-ratio: 1280 / 321;
+      padding: calc(36 * var(--f-u)) 0 0;
+    }
+
+    .inner {
+      column-gap: 0;
+      margin: 0 calc(20 * var(--f-u));
+
+      @media (width >= 900px) {
+        column-gap: 24px;
+        margin: 0 calc(35 * var(--f-u));
+      }
+    }
+
+    .start {
+      @media (width >= 900px) {
+        gap: 0;
+      }
+    }
+
+    .end {
+      @media (width >= 900px) {
+        align-items: flex-start;
+        gap: calc(31 * var(--f-u));
+      }
+    }
+
+    .links {
+      flex: 1 1 auto;
+      order: 1;
+      margin: 0 0 0 calc(7 * var(--f-u));
+
+      @media (width >= 900px) {
+        flex: none;
+        order: 0;
+        min-width: calc(115 * var(--f-u));
+        margin: 0;
+      }
+
+      .title {
+        margin: 0;
+        font-family: var(--font-family-base);
+        font-size: max(12px, calc(16 * var(--f-u)));
+        font-weight: var(--font-weight-medium);
+        line-height: calc(21 / 16);
+        text-transform: uppercase;
+        color: var(--footer-text-color);
+      }
+
+      .list {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: calc(9 * var(--f-u));
+        margin-top: calc(8 * var(--f-u));
+
+        @media (width >= 900px) {
+          gap: calc(6.67 * var(--f-u));
+          margin-top: calc(12 * var(--f-u));
+        }
+      }
+
+      .item {
+        font-family: var(--font-family-base);
+        font-size: max(11px, calc(13 * var(--f-u)));
+        line-height: calc(18 / 13);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        color: var(--footer-link-color);
+        transition: color 0.2s ease-out;
+
+        &.is-link:hover,
+        &.is-link:focus {
+          color: var(--footer-text-color);
+        }
+
+        @media (width >= 900px) {
+          font-size: max(10px, calc(11 * var(--f-u)));
+          line-height: calc(15 / 11);
+        }
+      }
+    }
+
+    .social {
+      order: 2;
+      gap: calc(5 * var(--f-u));
+
+      /* the icons end 64 from the right edge, the left column starts 35 in;
+         the extra inset stays outside the columns so the CTA centres */
+      @media (width >= 900px) {
+        order: 0;
+        gap: calc(6 * var(--f-u));
+        margin-right: calc(29 * var(--f-u));
+      }
+    }
+
+    /* stylelint-disable-next-line no-descending-specificity */
+    .channel {
+      width: calc(39 * var(--f-u));
+      height: calc(39 * var(--f-u));
+      border-radius: calc(10.4 * var(--f-u));
+
+      @media (width >= 900px) {
+        width: calc(36 * var(--f-u));
+        height: calc(36 * var(--f-u));
+        border-radius: calc(8 * var(--f-u));
+      }
+
+      .icon,
+      .symbol {
+        width: calc(16 * var(--f-u));
+        height: calc(16 * var(--f-u));
+
+        @media (width >= 900px) {
+          width: calc(15 * var(--f-u));
+          height: calc(15 * var(--f-u));
+        }
+      }
+    }
+
+    .cta {
+      box-sizing: border-box;
+      order: 3;
+      margin-top: calc(92 * var(--f-u));
+      padding-right: calc(5 * var(--f-u));
+
+      @media (width >= 900px) {
+        order: 0;
+        margin-top: 0;
+        padding-right: 0;
+      }
+    }
+
+    .register {
+      height: calc(48 * var(--f-u));
+      padding: 0 calc(20 * var(--f-u)) 0 calc(22 * var(--f-u));
+      border-radius: calc(12 * var(--f-u));
+      font-size: max(12px, calc(14 * var(--f-u)));
+      font-weight: var(--font-weight-regular);
+      line-height: calc(19 / 14);
+      letter-spacing: 0.03em;
+
+      &::after {
+        width: calc(15 * var(--f-u));
+        height: calc(15 * var(--f-u));
+        background-size: calc(8 * var(--f-u)) 1px, 1px calc(8 * var(--f-u));
+      }
+
+      @media (width >= 900px) {
+        gap: calc(10 * var(--f-u));
+        height: calc(38 * var(--f-u));
+        padding: 0 calc(14 * var(--f-u)) 0 calc(10 * var(--f-u));
+        border-radius: calc(10 * var(--f-u));
+        font-size: max(14px, calc(20 * var(--f-u)));
+        line-height: 1;
+        letter-spacing: -0.02em;
+
+        &::before {
+          width: calc(12 * var(--f-u));
+          height: calc(12 * var(--f-u));
+        }
+      }
+    }
+
+    .brand {
+      display: block;
+      flex: 0 0 100%;
+      order: 4;
+      margin: calc(40 * var(--f-u)) 0 calc(11 * var(--f-u));
+      line-height: 0;
+
+      @media (width >= 900px) {
+        flex: none;
+        margin: 0 0 calc(9 * var(--f-u));
+      }
+    }
+
+    /* phones and tablets: a little smaller than the header logo on every screen, 22.88 high
+       to its 26 (sized like it, with the header's scale unit: 1px at Figma's 402 x 874).
+       Desktop: Figma "JSW Motors Full White" lockup, 182 x 22.88 */
+    .mark {
+      width: auto;
+      max-width: 100%;
+      height: calc(22.88 * clamp(0.7px, min(100vw / 402, 100svh / 874), 1px));
+      object-fit: contain;
+      object-position: left center;
+
+      @media (width >= 900px) {
+        width: calc(182 * var(--f-u));
+        max-width: none;
+        height: calc(22.88 * var(--f-u));
+      }
+    }
+
+    .meta {
+      flex: 0 0 100%;
+      order: 5;
+
+      @media (width >= 900px) {
+        flex: none;
+      }
+    }
+
+    /* stylelint-disable-next-line no-descending-specificity */
+    .copyright {
+      gap: calc(7 * var(--f-u));
+      font-size: max(11px, calc(13 * var(--f-u)));
+      font-weight: var(--font-weight-medium);
+      line-height: calc(19 / 13);
+      letter-spacing: 0;
+      color: var(--footer-copyright-color);
+
+      @media (width >= 900px) {
+        gap: calc(6 * var(--f-u));
+        font-size: max(10px, calc(11 * var(--f-u)));
+        line-height: calc(16 / 11);
+      }
+
+      .line {
+        text-box: none;
+      }
+    }
+
+    /* same spacing as the Explore link list */
+    .legal {
+      align-items: flex-start;
+      gap: calc(9 * var(--f-u));
+      margin-top: calc(39 * var(--f-u));
+
+      @media (width >= 900px) {
+        gap: calc(6.67 * var(--f-u));
+        margin-top: calc(21 * var(--f-u));
+      }
+    }
+
+    .privacy {
+      font-size: max(12px, calc(14 * var(--f-u)));
+      line-height: calc(15 / 14);
+      letter-spacing: 0.03em;
+      text-align: left;
+      text-decoration: none;
+
+      @media (width >= 900px) {
+        margin-left: 0;
+        font-size: max(10px, calc(12 * var(--f-u)));
+        line-height: calc(17 / 12);
+        letter-spacing: 0;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  /* Primary / Secondary keep the global button styles, sized to the footer CTA
+     through the button tokens */
+  .cta .button {
+    --footer-cta-u: clamp(0.85px, 100vw / 375, 1px);
+    --button-padding: 0 calc(20 * var(--footer-cta-u)) 0 calc(22 * var(--footer-cta-u));
+    --button-radius: calc(12 * var(--footer-cta-u));
+    --button-font-size: max(12px, calc(14 * var(--footer-cta-u)));
+    --button-line-height: calc(19 / 14);
+    --button-letter-spacing: 0.03em;
+
+    width: 100%;
+    height: calc(48 * var(--footer-cta-u));
+    text-transform: uppercase;
+
+    @media (width >= 900px) {
+      --footer-cta-u: min(100vw / 1280, 1.5px);
+      --button-padding: 0 calc(18 * var(--footer-cta-u));
+      --button-radius: calc(8 * var(--footer-cta-u));
+      --button-font-size: max(10px, calc(12 * var(--footer-cta-u)));
+      --button-line-height: calc(17 / 12);
+      --button-letter-spacing: 0;
+
+      width: calc(219 * var(--footer-cta-u));
+      height: calc(51 * var(--footer-cta-u));
+    }
+  }
+
+  /* Primary: white with a black label and the "+" at the right edge, the
+     global on-dark solid hover */
+  .cta .button.primary {
+    --button-solid-bg: var(--button-solid-bg-on-dark);
+    --button-solid-color: var(--color-black);
+    --button-solid-hover-bg: var(--button-solid-hover-bg-on-dark);
+
+    justify-content: space-between;
+    gap: calc(7 * var(--footer-cta-u));
+
+    &::after {
+      content: '';
+      flex: none;
+      width: calc(15 * var(--footer-cta-u));
+      height: calc(15 * var(--footer-cta-u));
+      background-color: currentcolor;
+      mask: url('../../icons/plus.svg') center / contain no-repeat;
+    }
+  }
+
+  /* Columns: logo + CTA on the left, link columns + Connect on the right, legal links
+     along the bottom, over a teal sky and the authored photo (Figma 8893:5688). On phones
+     and tablets: brand, an accordion of the link columns, the icons, the CTA, then the
+     legal links over the photo (Figma 8893:5762 / 8893:5845). */
+  &.columns {
+    --footer-columns-bg: #090909;
+    --footer-legal-color: rgb(254 253 254 / 50%);
+    --footer-divider-color: rgb(255 255 255 / 10%);
+    --footer-legal-font: var(--font-family-base);
+
+    /* the design's sky: black at the top into teal near the horizon */
+    --footer-sky: linear-gradient(
+      180deg,
+      rgb(9 9 9 / 0%) 0%,
+      #065f6d 69%,
+      #8fb8be 92%,
+      #d3dddc 100%
+    );
+
+    /* phones and tablets: the design's 815px, but never taller than the screen less the room kept above it for the header  */
+    --footer-fit: min(815px, 100svh - 80px);
+
+    aspect-ratio: auto;
+    min-height: var(--footer-fit);
+    padding: 0;
+    background: var(--footer-sky) center bottom -12px / 100% 827px no-repeat, var(--footer-columns-bg);
+
+    /* phones: the photo is drawn at the design's 375 scale (55% of the 1280 frame) along
+       the bottom, its top fading into the sky and its foot into the dark ground */
+    .stage {
+      position: absolute;
+      bottom: 56px;
+      left: 50%;
+      z-index: 0;
+      width: max(704px, 100%);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .backdrop {
+      position: relative;
+      display: block;
+      pointer-events: none;
+
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        mask: linear-gradient(transparent 15%, #000 65%, #000 92%, transparent);
+      }
+    }
+
+    /* under the photo's faded foot and below it, the ground carries on dark */
+    .stage::before {
+      content: '';
+      position: absolute;
+      inset: 90% 0 -56px;
+      background: var(--footer-columns-bg);
+    }
+
+    /* sky glow (footer.js): a teal light that follows the mouse, cut to the photo's sky
+       (.masked); dodged into the photo until then */
+    .glow {
+      --glow-band: 100% calc(400 / 546 * 100%);
+      --glow-band-x: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent) 50% 100% / var(--glow-band) no-repeat;
+      --glow-band-y: linear-gradient(transparent, #000 28%, #000 82%, transparent) 50% 100% / var(--glow-band) no-repeat;
+
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(
+          48% 42% at var(--glow-x, 50%) var(--glow-y, 64%),
+          rgb(30 150 166 / 60%) 0%,
+          rgb(30 150 166 / 0%) 70%
+        )
+        50% 100% / var(--glow-band) no-repeat;
+      opacity: var(--glow-on, 0);
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+      mask: var(--glow-band-x), var(--glow-band-y);
+      mask-composite: intersect;
+
+      &.masked {
+        mix-blend-mode: normal;
+        mask: var(--glow-band-x), var(--glow-band-y), var(--glow-sky) 50% 100% / cover no-repeat;
+        mask-composite: intersect;
+      }
+    }
+
+    /* tail lights (footer.js): a red light and halo cut to the photo's tail lights,
+       brighter as the mouse nears; shown once found (.ready) */
+    .tail {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      opacity: var(--glow-tail, 0);
+      mix-blend-mode: screen;
+      pointer-events: none;
+
+      &.ready {
+        display: block;
+      }
+    }
+
+    .tail-halo {
+      position: absolute;
+      inset: 0;
+      filter: blur(calc(4px + var(--glow-tail, 0) * 10px));
+
+      span {
+        position: absolute;
+        inset: 0;
+        background: rgb(255 40 30);
+        mask: var(--glow-lights) 50% 100% / cover no-repeat;
+      }
+    }
+
+    .tail-light {
+      position: absolute;
+      inset: 0;
+      background: rgb(
+        calc(190 + var(--glow-tail, 0) * 65)
+        calc(40 + var(--glow-tail, 0) * 30)
+        calc(28 + var(--glow-tail, 0) * 10)
+      );
+      mask: var(--glow-lights) 50% 100% / cover no-repeat;
+    }
+
+    .inner {
+      display: flex;
+      flex-flow: column nowrap;
+      align-items: stretch;
+      gap: 0;
+      box-sizing: border-box;
+      min-height: var(--footer-fit);
+      margin: 0;
+      padding: 40px 20px 22px;
+    }
+
+    /* phones: the left and right columns dissolve into one ordered flow:
+       brand, copyright, links, CTA, legal */
+    .start {
+      display: contents;
+    }
+
+    .brand {
+      flex: none;
+      order: 1;
+      margin: 0 0 4px;
+    }
+
+    .meta {
+      flex: none;
+      order: 2;
+    }
+
+    /* the authored lines sit side by side, 8px apart; with no room, a whole line
+       moves down rather than breaking */
+    .copyright {
+      flex-flow: row wrap;
+      gap: 0 8px;
+      font-size: 14px;
+      font-weight: var(--font-weight-regular);
+      line-height: calc(19 / 14);
+      letter-spacing: -0.02em;
+
+      .line {
+        white-space: nowrap;
+      }
+    }
+
+    .end {
+      display: flex;
+      flex-direction: column;
+      order: 3;
+      margin-top: 23px;
+    }
+
+    .links {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      min-width: 0;
+      margin: 0;
+      border-bottom: 1px solid var(--footer-divider-color);
+
+      .title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: var(--font-weight-medium);
+        line-height: calc(21 / 16);
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+
+      /* 20px under the last link: the 12px gap plus this spacer, which folds away with
+         the panel (padding would not) */
+      .list {
+        gap: 12px;
+        margin: 0;
+
+        &::after {
+          content: '';
+          height: 8px;
+        }
+      }
+
+      .item {
+        padding: 0;
+        font-size: 14px;
+        line-height: calc(18 / 14);
+        letter-spacing: normal;
+        white-space: nowrap;
+        transition: color 0.15s ease-out;
+      }
+    }
+
+    /* the last link column (just before Connect) has no divider under it */
+    .links:has(+ .connect),
+    .links:not(.connect):last-child {
+      border-bottom: 0;
+    }
+
+    /* accordion heading (footer.js): the whole row toggles its links, the chevron
+       points down when closed, up when open */
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 16px 0;
+      border: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      text-transform: inherit;
+      color: inherit;
+      background: none;
+      cursor: pointer;
+
+      /* stylelint-disable-next-line no-descending-specificity */
+      &::after {
+        content: '';
+        flex: none;
+        width: 20px;
+        height: 20px;
+        background-color: currentcolor;
+        mask: url('../../icons/chevron-right.svg') center / 20px no-repeat;
+        transform: rotate(90deg);
+        transition: transform 0.25s ease-out;
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--footer-text-color);
+        outline-offset: 2px;
+      }
+    }
+
+    .open .toggle::after {
+      transform: rotate(-90deg);
+    }
+
+    /* closed panels fold to nothing and leave the tab order */
+    .panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.3s ease-out, visibility 0s 0.3s;
+
+      .list {
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+
+    .open .panel {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows 0.3s ease-out, visibility 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toggle::after,
+      .panel,
+      .open .panel {
+        transition: none;
+      }
+    }
+
+    /* phones show the icons without the Connect heading */
+    .connect {
+      margin-top: 28px;
+      border-bottom: 0;
+
+      .title {
+        display: none;
+      }
+    }
+
+    .social {
+      gap: 8px;
+      margin: 0;
+    }
+
+    /* stylelint-disable-next-line no-descending-specificity */
+    .channel {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+
+      picture {
+        display: contents;
+      }
+
+      .icon,
+      .symbol {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    .cta {
+      display: block;
+      flex: none;
+      order: 4;
+      margin-top: 28px;
+      padding-right: 0;
+    }
+
+    .cta .button {
+      --button-padding: 0 22px;
+      --button-radius: 8px;
+      --button-font-size: 14px;
+      --button-line-height: calc(19 / 14);
+      --button-letter-spacing: 0.03em;
+
+      width: 100%;
+      max-width: none;
+      height: 48px;
+    }
+
+    /* the CTA keeps its white fill on hover (only the letters glitch); black label */
+    .cta .button.primary {
+      --button-solid-color: var(--color-black);
+      --button-solid-hover-bg: var(--button-solid-bg-on-dark);
+
+      &::after {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    /* stylelint-disable-next-line no-descending-specificity */
+    .legal {
+      flex: none;
+      flex-flow: row wrap;
+      align-items: flex-start;
+      gap: 8px 24px;
+      order: 5;
+      margin: auto 0 0;
+      padding-top: 40px;
+    }
+
+    /* a legal link never breaks: with no room, it moves to the next row */
+    /* stylelint-disable-next-line no-descending-specificity */
+    .privacy {
+      padding: 10px 0;
+      margin: -10px 0;
+      font-family: var(--footer-legal-font);
+      font-size: 10px;
+      font-weight: var(--font-weight-medium);
+      line-height: calc(11 / 10);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-align: left;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      color: var(--footer-legal-color);
+      transition: color 0.2s ease-out;
+
+      &:hover,
+      &:focus {
+        color: var(--footer-text-color);
+      }
+    }
+
+    /* desktop: laid out on a 1280 frame (546 high), scaling with --f-u */
+    @media (width >= 900px) {
+      min-height: 0;
+      background: var(--footer-sky) 50% 0 / 100% calc(577 * var(--f-u)) no-repeat, var(--footer-columns-bg);
+
+      /* the photo covers the whole footer */
+      .stage {
+        inset: 0;
+        width: auto;
+        transform: none;
+      }
+
+      .stage::before {
+        content: none;
+      }
+
+      .backdrop {
+        position: absolute;
+        inset: 0;
+
+        img {
+          height: 100%;
+          object-fit: cover;
+          object-position: 50% 100%;
+          mask: none;
+        }
+      }
+
+      .inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto 1fr auto;
+        min-height: calc(546 * var(--f-u));
+        padding: calc(66 * var(--f-u)) calc(55 * var(--f-u)) calc(39 * var(--f-u)) calc(40 * var(--f-u));
+      }
+
+      .start {
+        display: flex;
+        flex-direction: column;
+        grid-area: 1 / 1;
+        align-items: flex-start;
+        gap: 0;
+      }
+
+      .end {
+        display: flex;
+        flex-direction: row;
+        grid-area: 1 / 2;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: calc(56 * var(--f-u));
+        margin-top: 0;
+      }
+
+      .brand {
+        margin: 0 0 calc(4 * var(--f-u));
+      }
+
+      .copyright {
+        gap: 0 calc(8 * var(--f-u));
+        font-size: max(10px, calc(13 * var(--f-u)));
+        line-height: calc(18 / 13);
+      }
+
+      .cta {
+        margin-top: calc(47 * var(--f-u));
+      }
+
+      .cta .button {
+        --button-padding: 0 calc(24 * var(--footer-cta-u));
+        --button-radius: calc(8 * var(--footer-cta-u));
+        --button-font-size: max(10px, calc(12 * var(--footer-cta-u)));
+        --button-line-height: calc(14 / 12);
+
+        gap: calc(12 * var(--footer-cta-u));
+        width: auto;
+        height: calc(40 * var(--footer-cta-u));
+      }
+
+      .cta .button.primary::after {
+        width: calc(12 * var(--footer-cta-u));
+        height: calc(12 * var(--footer-cta-u));
+      }
+
+      .links {
+        flex: none;
+        min-width: 0;
+        border-bottom: 0;
+
+        .title {
+          font-size: max(10px, calc(14 * var(--f-u)));
+          line-height: calc(18 / 14);
+        }
+
+        .list {
+          gap: calc(10 * var(--f-u));
+          margin-top: calc(10 * var(--f-u));
+
+          &::after {
+            content: none;
+          }
+        }
+
+        .item {
+          font-size: max(10px, calc(12 * var(--f-u)));
+          line-height: calc(16 / 12);
+        }
+      }
+
+      /* every list shows; the headings are plain text (footer.js) */
+      .panel {
+        display: contents;
+        visibility: visible;
+      }
+
+      .connect {
+        flex: none;
+        margin-top: 0;
+
+        .title {
+          display: block;
+        }
+      }
+
+      .social {
+        gap: calc(4 * var(--f-u));
+        margin: calc(16 * var(--f-u)) 0 0;
+      }
+
+      .channel {
+        width: calc(36 * var(--f-u));
+        height: calc(36 * var(--f-u));
+        border-radius: calc(8 * var(--f-u));
+
+        .icon,
+        .symbol {
+          width: calc(15 * var(--f-u));
+          height: calc(15 * var(--f-u));
+        }
+      }
+
+      .legal {
+        grid-area: 3 / 1 / 4 / 3;
+        align-items: center;
+        gap: calc(8 * var(--f-u)) calc(32 * var(--f-u));
+        margin: 0;
+        padding-top: 0;
+      }
+
+      .privacy {
+        padding: 0;
+        margin: 0;
+        font-size: max(9px, calc(10 * var(--f-u)));
+      }
+    }
+
+    /* an authored icon that brings its own tile (footer.js marks it): it
+       fills the tile, which drops its own background, at every size */
+    .channel.tile {
+      background: none;
+
+      .icon,
+      .symbol {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+}
+
+/* where the page snaps to the footer's top (section-snap.js), it stops this far above it,
+   so the content starts 120px down, below the fixed header */
+footer:has(.footer.columns) {
+  scroll-margin-top: calc(120px - 40px);
+
+  @media (width >= 900px) {
+    scroll-margin-top: max(0px, 120px - 66 * min(100vw / 1280, 1.5px));
+  }
+}

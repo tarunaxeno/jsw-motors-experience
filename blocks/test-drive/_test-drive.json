@@ -1,0 +1,183 @@
+{
+  "definitions": [
+    {
+      "title": "Test Drive",
+      "id": "test-drive",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Test Drive",
+              "model": "test-drive",
+              "filter": "test-drive"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Test Drive Option",
+      "id": "test-drive-option",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Test Drive Option",
+              "model": "test-drive-option",
+              "type": "colour"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "test-drive",
+      "fields": [
+        {
+          "component": "select",
+          "name": "classes",
+          "label": "Theme",
+          "description": "Dark: white on black, as the pre-reserve form. Light: dark on white.",
+          "value": "",
+          "options": [
+            { "name": "Dark", "value": "" },
+            { "name": "Light", "value": "light" }
+          ]
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Heading and intro",
+          "description": "The heading is the form's own, above the steps on every step; the intro goes under the first step's title."
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "consent",
+          "label": "Consent",
+          "description": "Paragraph 1: the Terms tick; paragraph 2: the privacy tick (both required before Get OTP), as the pre-reserve form."
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "thankYou",
+          "label": "Thank-you page",
+          "description": "Optional. Empty shows the success screen on this page."
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "reserve",
+          "label": "Reserve page",
+          "description": "Where Reserve this car goes; the model and colour are added to the link."
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Car image",
+          "description": "Shown until a colour with its own image is picked.",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Car image alt text"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "legal",
+          "label": "Data-protection notice",
+          "description": "Shown under the Verify and Confirm steps."
+        }
+      ]
+    },
+    {
+      "id": "test-drive-option",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "type",
+          "label": "Type",
+          "value": "colour",
+          "options": [
+            {
+              "name": "Model (a tab)",
+              "value": "model"
+            },
+            {
+              "name": "Exterior colour (a swatch)",
+              "value": "colour"
+            }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "optionName",
+          "label": "Name",
+          "required": true,
+          "description": "e.g. JSW COMBAT PHEV JX7, or Nubra Grey"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "swatch",
+          "label": "Swatch colours",
+          "description": "Colours only: one or two hex values, e.g. #4a4b50"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Car image",
+          "description": "The car in this colour (or this model), shown on the left",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Car image alt text"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "code",
+          "label": "Code",
+          "description": "Sent with the booking (model or colour code)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "models",
+          "label": "Offered with models",
+          "description": "Colours only: model names or codes, comma-separated. Empty = every model."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "line",
+          "label": "Hint line",
+          "description": "Models only: shown under the tabs, e.g. Plug-in hybrid · EMI from ₹34,999/month"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "test-drive",
+      "components": [
+        "test-drive-option"
+      ]
+    }
+  ]
+}

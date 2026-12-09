@@ -1,0 +1,120 @@
+{
+  "models": [
+    {
+      "id": "page-metadata",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:title",
+          "label": "Title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:description",
+          "label": "Description"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "keywords",
+          "multi": true,
+          "label": "Keywords"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "author",
+          "label": "Article Author"
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "isFeaturedBlog",
+          "label": "Is Featured Blog",
+          "description": "Turn on to make the blog featured and to show this blog in the Featured Blogs carousel."
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "hide-header",
+          "label": "Hide Header",
+          "description": "Turn on to hide the header on this page."
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "gated-page",
+          "label": "Gated Page"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "gated-fallback-path",
+          "label": "Gated Fallback Path"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "theme",
+          "label": "Theme",
+          "description": "Page-level look. Combat applies the JSW Combat model page styling to this page's blocks only.",
+          "value": "",
+          "options": [
+            { "name": "Default", "value": "" },
+            { "name": "Combat", "value": "combat" }
+          ]
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "snap-fixes",
+          "label": "Snap Fixes",
+          "description": "Scrolling only, no styling. Combat: no lines between sections on phones.",
+          "value": "",
+          "options": [
+            { "name": "Default", "value": "" },
+            { "name": "Combat", "value": "combat" }
+          ]
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "footer-style",
+          "label": "Footer Style",
+          "description": "Default: the site footer. Dealer: the dealer footer (link columns, Connect icons, legal band). Unset, a footer with columns but no logo shows as Dealer.",
+          "value": "",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "Dealer",
+              "value": "dealer"
+            },
+            {
+              "name": "Glass",
+              "value": "glass"
+            }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "dealercode",
+          "label": "Dealer Code",
+          "description": "Dealer pages only. The dealer's code, sent with every quote request from this page's Get in touch form (as dealerCodeSalesUnit), e.g. DLR00187."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "model",
+          "label": "Model",
+          "description": "PDP Page - The model name of the vehicle"
+        }
+      ]
+    }
+  ]
+}

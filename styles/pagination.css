@@ -1,0 +1,354 @@
+/* Pagination (scripts/utils/pagination.js). Laid out by the component's own width:
+   mobile < 480px, tablet 480–759px, desktop ≥ 760px. Colours are the site's tokens; a block can
+   point the --pagination-* names at its own. */
+
+.pagination {
+  --pagination-ink: var(--color-gray-90);
+  --pagination-muted: var(--color-gray-60);
+  --pagination-line: var(--color-gray-20);
+  --pagination-surface: var(--color-white);
+  --pagination-hover-bg: var(--button-outlined-hover-bg);
+  --pagination-active-bg: var(--button-solid-bg);
+  --pagination-active-color: var(--button-solid-color);
+  --pagination-active-hover-bg: var(--button-solid-hover-bg);
+  --pagination-error: #d92626;
+  --pagination-size: 44px;
+  --pagination-row-gap: var(--spacing-4);
+
+  container-type: inline-size;
+  margin-top: var(--spacing-24);
+  color: var(--pagination-ink);
+  font-family: var(--font-family-base);
+}
+
+.pagination[hidden],
+.pagination [hidden] {
+  display: none !important;
+}
+
+/* mobile: the page row, then the go-to-page input and the count */
+.pagination .pagination-inner {
+  display: grid;
+  grid-template-areas:
+    'pages'
+    'info';
+  gap: var(--spacing-16);
+}
+
+/* ----- the page row ----- */
+.pagination .pagination-pages {
+  /* below ~304px (seven 40px buttons) the row takes some of the page's side padding rather
+     than wrap or scroll: every button keeps its size */
+  --pagination-row-min: calc(var(--pagination-items, 7) * var(--pagination-size) + (var(--pagination-items, 7) - 1) * var(--pagination-row-gap));
+
+  grid-area: pages;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--pagination-row-gap);
+  justify-content: space-between;
+  width: max(100%, var(--pagination-row-min));
+  margin-inline: min(0px, (100% - var(--pagination-row-min)) / 2);
+}
+
+.pagination .pagination-pages button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 0;
+  gap: var(--spacing-8);
+  align-items: center;
+  justify-content: center;
+  min-width: var(--pagination-size);
+  height: var(--pagination-size);
+  margin: 0;
+  border: 1px solid var(--pagination-line);
+  border-radius: var(--radius-8);
+  padding: 0;
+  background: var(--pagination-surface);
+  color: var(--pagination-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pagination .pagination-pages button:focus-visible {
+  outline: 2px solid var(--pagination-ink);
+  outline-offset: 2px;
+}
+
+.pagination .pagination-pages button:hover:not([aria-disabled='true'], [aria-current='page']) {
+  border-color: var(--pagination-ink);
+  background: var(--pagination-hover-bg);
+}
+
+/* first / last page: Previous / Next stay in place, muted */
+.pagination .pagination-pages button[aria-disabled='true'] {
+  color: var(--pagination-muted);
+  cursor: not-allowed;
+  opacity: var(--button-disabled-opacity);
+}
+
+/* the site's solid (primary) button */
+.pagination .pagination-pages button[aria-current='page'] {
+  border-color: var(--pagination-active-bg);
+  background: var(--pagination-active-bg);
+  color: var(--pagination-active-color);
+  font-weight: var(--font-weight-medium);
+}
+
+.pagination .pagination-pages button[aria-current='page']:hover {
+  border-color: var(--pagination-active-hover-bg);
+  background: var(--pagination-active-hover-bg);
+}
+
+.pagination .pagination-gap {
+  color: var(--pagination-muted);
+  letter-spacing: 0.1em;
+}
+
+/* Previous / Next: icon only until desktop (the aria-label names them) */
+.pagination .pagination-step-text {
+  display: none;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pagination .pagination-chevron {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* ----- the count and the go-to-page input ----- */
+.pagination .pagination-info {
+  grid-area: info;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-12) var(--spacing-16);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.pagination .pagination-count {
+  margin: 0;
+  color: var(--pagination-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* between the count and the input on desktop only */
+.pagination .pagination-divider {
+  display: none;
+  width: 1px;
+  height: 24px;
+  background: var(--pagination-line);
+}
+
+.pagination .pagination-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.pagination .pagination-jump-label {
+  color: var(--pagination-muted);
+  font-size: 13px;
+}
+
+.pagination .pagination-input {
+  box-sizing: border-box;
+  width: 64px;
+  height: var(--pagination-size);
+  margin: 0;
+  border: 1px solid var(--pagination-line);
+  border-radius: var(--radius-8);
+  padding: 0 var(--spacing-8);
+  background: var(--pagination-surface);
+  color: var(--pagination-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  /* touch screens: 16px, so iOS doesn't zoom in on the field */
+  @media (pointer: coarse) {
+    font-size: 16px;
+  }
+}
+
+.pagination .pagination-input:focus-visible {
+  outline: 2px solid var(--pagination-ink);
+  outline-offset: 2px;
+}
+
+.pagination .pagination-input[aria-invalid='true'] {
+  border-color: var(--pagination-error);
+}
+
+.pagination .pagination-input[aria-invalid='true']:focus-visible {
+  outline-color: var(--pagination-error);
+}
+
+/* the site's outlined button */
+.pagination .pagination-go {
+  box-sizing: border-box;
+  min-width: var(--pagination-size);
+  height: var(--pagination-size);
+  margin: 0;
+  border: 1px solid var(--button-outlined-border);
+  border-radius: var(--radius-8);
+  padding: 0 var(--spacing-16);
+  background: transparent;
+  color: var(--button-outlined-color);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--button-outlined-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pagination-ink);
+    outline-offset: 2px;
+  }
+}
+
+.pagination .pagination-error {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--pagination-error);
+  font-size: 13px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.pagination .pagination-info .pagination-jump {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  order: -1;
+
+  .pagination-input {
+    flex: none;
+  }
+
+  .pagination-error {
+    flex: none;
+  }
+}
+
+.pagination .pagination-info .pagination-jump:has(.pagination-error:not(:empty)) {
+  flex-wrap: wrap;
+}
+
+/* very narrow (a phone under ~340px): 40px buttons, still one row; at 332px seven 44px
+   buttons and their gaps no longer fit */
+@container (width < 332px) {
+  .pagination .pagination-inner {
+    --pagination-size: 40px;
+  }
+}
+
+/* ----- tablet: the row centred, the count and the input centred under it ----- */
+@container (width >= 480px) {
+  .pagination .pagination-inner {
+    grid-template-areas:
+      'pages'
+      'info';
+  }
+
+  .pagination .pagination-pages {
+    gap: var(--spacing-8);
+    justify-content: center;
+    width: auto;
+    margin-inline: 0;
+  }
+
+  .pagination .pagination-pages button {
+    flex: none;
+    padding: 0 var(--spacing-12);
+  }
+
+  .pagination .pagination-info .pagination-jump {
+    flex: none;
+    order: 0;
+
+    .pagination-input {
+      flex: none;
+    }
+  }
+}
+
+/* ----- desktop: the count and the input left, the row right ----- */
+@container (width >= 760px) {
+  .pagination .pagination-inner {
+    grid-template-areas: 'info pages';
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+
+  .pagination .pagination-info {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .pagination .pagination-divider {
+    display: block;
+    flex: none;
+  }
+
+  .pagination .pagination-jump {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+
+  /* the error under the input, so the row doesn't move */
+  .pagination .pagination-error {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    justify-content: flex-start;
+    margin-top: var(--spacing-4);
+    white-space: nowrap;
+  }
+
+  .pagination .pagination-pages {
+    justify-content: flex-end;
+  }
+
+  .pagination .pagination-step {
+    padding: 0 var(--spacing-16);
+  }
+
+  .pagination .pagination-step-text {
+    display: inline;
+  }
+
+  /* one page: the count alone, on the left */
+  .pagination.is-single .pagination-inner {
+    grid-template-areas: 'info';
+    grid-template-columns: 1fr;
+  }
+}

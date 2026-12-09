@@ -1,0 +1,1215 @@
+/* Carousel section */
+main > .section.cards-container:has(.cards.carousel) {
+  --nav-space: calc((44 + 50) * clamp(0.7px, min(100vw / 402, 100svh / 874), 1px));
+  --c-u: clamp(0.6px, min(100vw / 402, (100svh - 2 * var(--nav-space)) / (874 - 2 * 94)), 1px);
+  --carousel-title-color: #1a1a1a;
+
+  justify-content: center;
+  justify-content: safe center;
+
+  /* the content is centred in the space below the fixed header, so the white
+     space between the header and the title matches the space below the
+     arrows; --c-u still sizes it as if --nav-space were kept at both ends */
+  padding-block: var(--nav-space) 0;
+  background-color: var(--color-white);
+
+  @media (width >= 900px) {
+    --nav-space: calc((40 + 55) * clamp(0.8px, (min(100vw / 1728, 100svh / 1117) + 1px) / 2, 1px));
+    --c-u: clamp(0.4px, min(100vw / 1728, (100svh - 2 * var(--nav-space)) / (1117 - 2 * 95)), 1px);
+  }
+
+  .default-content-wrapper {
+    margin: 0 auto;
+  }
+
+  .cards-wrapper {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .carousel-title {
+    max-width: calc(362 * var(--c-u));
+    margin: 0 auto calc(88 * var(--c-u));
+    font-family: var(--font-family-display);
+    font-size: max(20px, calc(24 * var(--c-u)));
+    font-weight: var(--font-weight-regular);
+    line-height: 1.5;
+    letter-spacing: -0.045em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--carousel-title-color);
+    opacity: 0.7;
+
+    @media (width >= 900px) {
+      max-width: calc(954 * var(--c-u));
+      margin-bottom: calc(135 * var(--c-u));
+      font-size: max(24px, calc(48 * var(--c-u)));
+      font-weight: var(--font-weight-medium);
+      line-height: calc(64 / 48);
+      letter-spacing: 0;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}
+
+/* Cards (default grid) */
+.cards {
+  .card-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    flex: 1 1 257px;
+    border: 1px solid var(--color-gray-20);
+    background-color: var(--background-color);
+  }
+
+  .card-body {
+    margin: var(--spacing-16);
+  }
+
+  .card-image {
+    line-height: 0;
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  /* Rail: one row of full-height image cards that bleeds to both edges of the
+     screen, scrolled natively with snapping; one dash per card below it */
+  &.rail {
+    /* distance from the block's edge to the screen's edge, so the row can
+       bleed out while its first card stays lined up with the content
+       (cqw: the block is the container, whatever element uses it) */
+    --rail-bleed: calc(50vw - 50cqw);
+    --rail-card-width: calc(100vw - 112px);
+
+    /* the section is one screen tall with its content centred; the cards take
+       what is left once the heading, text and dashes fit clear of the header */
+    --rail-card-height: clamp(300px, calc(100svh - 2 * var(--nav-offset, 94px) - 350px), 560px);
+    --rail-gap: 10px;
+    --rail-inset: 18px;
+    --rail-fade-width: 20px;
+    --rail-fade-color: var(--section-bg, #0a0a0a);
+    --rail-dash-width: 22px;
+    --rail-dash-gap: 6px;
+
+    position: relative;
+    container-type: inline-size;
+
+    @media (width >= 900px) {
+      --rail-card-width: clamp(360px, 38vw, 720px);
+      --rail-card-height: clamp(320px, calc(100svh - 2 * var(--nav-offset, 95px) - 290px), 600px);
+      --rail-gap: var(--spacing-16, 16px);
+      --rail-inset: var(--spacing-24, 24px);
+      --rail-fade-width: var(--spacing-64, 64px);
+      --rail-dash-width: var(--spacing-24, 24px);
+      --rail-dash-gap: var(--spacing-8, 8px);
+    }
+
+    /* soft edges over the cards as they leave the screen */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      z-index: 2;
+      width: var(--rail-fade-width);
+      height: var(--rail-card-height);
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    &::before {
+      left: calc(50% - 50vw);
+      background: linear-gradient(90deg, var(--rail-fade-color), transparent);
+      opacity: 0;
+    }
+
+    &::after {
+      right: calc(50% - 50vw);
+      background: linear-gradient(270deg, var(--rail-fade-color), transparent);
+    }
+
+    &.is-moved::before {
+      opacity: 1;
+    }
+
+    &.is-end::after {
+      opacity: 0;
+    }
+
+    .rail-track {
+      flex-wrap: nowrap;
+      gap: var(--rail-gap);
+      margin-inline: calc(-1 * var(--rail-bleed));
+      padding-inline: var(--rail-bleed);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--rail-bleed);
+      scrollbar-width: none;
+      outline: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: -2px;
+      }
+
+      @media (width >= 900px) {
+        cursor: grab;
+      }
+
+      &.is-dragging {
+        cursor: grabbing;
+        scroll-snap-type: none;
+        user-select: none;
+      }
+    }
+
+    .card {
+      position: relative;
+      flex: 0 0 var(--rail-card-width);
+      width: var(--rail-card-width);
+      height: var(--rail-card-height);
+      overflow: hidden;
+      border: 0;
+      border-radius: 18px;
+      background-color: rgb(30 30 30);
+      color: var(--color-white);
+      scroll-snap-align: start;
+
+      /* darkens the bottom of the photo so the copy reads */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 45%));
+        pointer-events: none;
+      }
+    }
+
+    .card-image {
+      position: absolute;
+      inset: 0;
+
+      p,
+      picture {
+        height: 100%;
+        margin: 0;
+      }
+    }
+
+    .card-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .card-body {
+      position: absolute;
+      inset: auto var(--rail-inset) var(--rail-inset);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .card-body h3 {
+      margin: 0;
+      font-family: var(--font-family-display);
+      font-size: 17px;
+      font-weight: var(--font-weight-medium);
+      line-height: 1.2;
+      letter-spacing: normal;
+      text-transform: uppercase;
+      color: var(--color-white);
+
+      @media (width >= 900px) {
+        font-size: clamp(16px, 1.4vw, 20px);
+      }
+    }
+
+    .card-body p {
+      width: 100%;
+      margin: 0;
+      font-family: var(--font-family-base);
+      font-size: 13px;
+      font-weight: var(--font-weight-regular);
+      line-height: 1.45;
+      letter-spacing: normal;
+      color: var(--color-white);
+      opacity: 0.85;
+
+      @media (width >= 900px) {
+        width: 88%;
+        font-size: clamp(13px, 1.05vw, 15px);
+      }
+    }
+
+    .rail-progress {
+      display: flex;
+      gap: var(--rail-dash-gap);
+      margin-top: var(--spacing-32, 32px);
+      visibility: hidden;
+
+      @media (width >= 900px) {
+        margin-top: 52px;
+      }
+    }
+
+    &.is-scrollable .rail-progress {
+      visibility: visible;
+    }
+
+    .rail-progress-dash {
+      flex: 0 0 auto;
+      width: var(--rail-dash-width);
+      height: 1.5px;
+      background-color: color-mix(in srgb, currentcolor 15%, transparent);
+      transition: background-color 0.3s;
+
+      &.is-active {
+        background-color: currentcolor;
+      }
+    }
+  }
+
+  /* Carousel */
+  &.carousel {
+    --card-size: calc(285 * var(--c-u));
+    --card-gap: calc(23 * var(--c-u));
+    --card-radius: calc(15.2 * var(--c-u));
+    --carousel-btn-bg: rgb(0 0 0 / 20%);
+    --carousel-btn-hover-bg: rgb(0 0 0 / 30%);
+    --carousel-icon-color: var(--color-white);
+    --carousel-wash: var(--color-white);
+    --carousel-move: 1.2s;
+    --carousel-ease: cubic-bezier(0.37, 0, 0.63, 1);
+
+    padding: 0;
+
+    @media (width >= 900px) {
+      --card-size: calc(400 * var(--c-u));
+      --card-gap: calc(32 * var(--c-u));
+      --card-radius: calc(21.33 * var(--c-u));
+    }
+
+    &.is-rushing {
+      --carousel-move: 0.45s;
+    }
+
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      outline: none;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .card {
+      position: relative;
+      flex: 0 0 var(--card-size);
+      width: var(--card-size);
+      height: var(--card-size);
+      border: 0;
+      background: transparent;
+    }
+
+    .carousel-track {
+      position: relative;
+      height: var(--card-size);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      perspective: calc(1600 * var(--c-u));
+
+      @media (width >= 900px) {
+        perspective: calc(4600 * var(--c-u));
+      }
+
+      .card {
+        --x: calc(560 * var(--c-u));
+        --ry: 80deg;
+        --s: 0.8;
+        --wash: 1;
+        --blur: 0px;
+
+        position: absolute;
+        top: 0;
+        left: calc(50% - var(--card-size) / 2);
+        cursor: pointer;
+        transform:
+          translateX(calc(var(--dir, 0) * var(--x)))
+          rotateY(calc(var(--dir, 0) * var(--ry)))
+          scale(var(--s));
+        filter: blur(var(--blur));
+        transition:
+          transform var(--carousel-move) var(--carousel-ease),
+          opacity var(--carousel-move) var(--carousel-ease),
+          filter var(--carousel-move) var(--carousel-ease),
+          z-index var(--carousel-move) var(--carousel-ease);
+
+        @media (width >= 900px) {
+          --x: calc(820 * var(--c-u));
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: var(--card-radius);
+          background-color: var(--carousel-wash);
+          opacity: var(--wash);
+          pointer-events: none;
+          transition: opacity var(--carousel-move) var(--carousel-ease);
+        }
+
+        &.is-active {
+          --x: 0px;
+          --ry: 0deg;
+          --s: 1;
+          --wash: 0;
+
+          z-index: 3;
+          cursor: default;
+        }
+
+        &.is-near {
+          --x: calc(292 * var(--c-u));
+          --ry: 27deg;
+          --s: 0.95;
+          --wash: 0.45;
+
+          z-index: 2;
+
+          @media (width >= 900px) {
+            --x: calc(424 * var(--c-u));
+          }
+        }
+
+        &.is-far {
+          --x: calc(500 * var(--c-u));
+          --ry: 60deg;
+          --s: 0.88;
+          --wash: 0.7;
+          --blur: 2px;
+
+          z-index: 1;
+
+          @media (width >= 900px) {
+            --x: calc(688 * var(--c-u));
+          }
+        }
+
+        &.is-hidden {
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        &.is-jumping,
+        &.is-jumping::after {
+          transition: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          &,
+          &::after {
+            transition: none;
+          }
+        }
+      }
+    }
+
+    .card-img {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--card-radius);
+    }
+
+    .card-body {
+      position: absolute;
+      inset: auto 0 calc(16 * var(--c-u));
+      margin: 0;
+      padding: 0 calc(16 * var(--c-u));
+      font-family: var(--font-family-display);
+      font-size: max(12px, calc(15.2 * var(--c-u)));
+      font-weight: var(--font-weight-medium);
+      line-height: calc(18 / 15.2);
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--color-white);
+
+      @media (width >= 900px) {
+        bottom: calc(22 * var(--c-u));
+        font-size: max(12px, calc(21.33 * var(--c-u)));
+        line-height: calc(26 / 21.33);
+      }
+    }
+
+    .card-text {
+      margin: 0;
+    }
+
+    .carousel-nav {
+      display: flex;
+      justify-content: center;
+      gap: calc(8 * var(--c-u));
+      margin-top: calc(77 * var(--c-u));
+
+      @media (width >= 900px) {
+        gap: calc(9.2 * var(--c-u));
+        margin-top: calc(89 * var(--c-u));
+      }
+    }
+
+    .carousel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(48 * var(--c-u));
+      height: calc(48 * var(--c-u));
+      padding: 0;
+      border: 0;
+      border-radius: calc(12.3 * var(--c-u));
+      background-color: var(--carousel-btn-bg);
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+
+      &:active {
+        background-color: var(--carousel-btn-hover-bg);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--carousel-btn-hover-bg);
+        }
+      }
+
+      @media (width >= 900px) {
+        width: calc(62.4 * var(--c-u));
+        height: calc(62.4 * var(--c-u));
+        border-radius: calc(16 * var(--c-u));
+      }
+    }
+
+    .carousel-icon {
+      display: inline-flex;
+      width: calc(18.5 * var(--c-u));
+      height: calc(18.5 * var(--c-u));
+      background-color: var(--carousel-icon-color);
+      mask: url('../../icons/arrow-right.svg') center / contain no-repeat;
+
+      @media (width >= 900px) {
+        width: calc(24 * var(--c-u));
+        height: calc(24 * var(--c-u));
+      }
+    }
+
+    .carousel-prev .carousel-icon {
+      transform: scaleX(-1);
+    }
+
+    &.is-static {
+      .limit {
+        margin: 0 0 var(--spacing-16);
+        padding: var(--spacing-12) var(--spacing-16);
+        border-left: 4px solid var(--color-accent);
+        border-radius: var(--radius-4);
+        font-family: var(--font-family-base);
+        font-size: var(--body-font-size-s);
+        line-height: 1.4;
+        text-align: center;
+        color: var(--text-color);
+        background-color: var(--light-color);
+      }
+
+      .card-list {
+        justify-content: center;
+        gap: var(--card-gap);
+      }
+
+      .card-body {
+        min-height: calc(18 * var(--c-u));
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   Combat theme (body.combat, the JSW Combat page only): the Carousel style as
+   the design's highlights strip. Wide cards (photo, then tag, title, text and
+   a call to action) slide sideways with the next and previous cards peeking
+   in, faded; below, "01 / 06" and the arrows (cards.js adds the count). Every
+   rule is scoped to body.combat, so the Carousel style elsewhere is unchanged.
+   Values from codet-design-prototype.vercel.app (#featureCard).
+   ========================================================================== */
+
+/* stylelint-disable no-descending-specificity */
+
+/* room kept above the Combat cards for the site header while it shows (see below) */
+@property --cc-header-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+body.combat .cards.carousel {
+  /* card strip: one card wide, the side cards peeking in by --cc-peek */
+  --cc-gutter: 20px;
+  --cc-peek: 10px;
+  --cc-card-w: calc(100vw - 2 * (var(--cc-gutter) + var(--cc-peek)));
+  --cc-gap: 10px;
+
+  /* cards from --cc-top below the section's top to --cc-bottom above its foot;
+     the arrows sit --cc-nav-gap below the cards. While the site header shows, the cards
+     start below it instead (--cc-start), a little shorter, the arrows staying put; they
+     slide back up as a Hide Header section tucks it away (header-tucked). The cards sit
+     ~17px above --cc-start (the brochure line is shorter than the 44px the margins count),
+     so this keeps them 12px clear of the header */
+  --cc-top: 96px;
+  --cc-bottom: 148px;
+  --cc-header-room: calc(var(--nav-space, 0px) + 30px);
+  --cc-start: max(var(--cc-top), var(--cc-header-room));
+  --cc-card-h: calc(100svh - var(--cc-start) - var(--cc-bottom));
+  --cc-nav-gap: 28px;
+  --cc-nav-h: 48px;
+  --cc-nav-inset: var(--cc-gutter);
+
+  /* the brochure link (default content right after the block, 44px tall) is
+     drawn back by this much, so on wider screens it shares the arrows' row */
+  --cc-overlap: 0px;
+  --cc-radius: 18px;
+  --cc-pad: 6px;
+  --carousel-move: 0.85s;
+
+  /* GSAP power3.inOut */
+  --carousel-ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  @media (width >= 768px) {
+    --cc-gutter: 64px;
+    --cc-peek: 12px;
+    --cc-gap: 24px;
+    --cc-top: 64px;
+    --cc-bottom: 128px;
+    --cc-nav-gap: 40px;
+    --cc-nav-inset: calc(var(--cc-gutter) + var(--cc-peek));
+    --cc-overlap: 46px;
+    --cc-radius: 24px;
+    --cc-pad: 8px;
+  }
+
+  @media (width >= 1024px) {
+    --cc-peek: clamp(64px, 6.5vw, 120px);
+  }
+
+  @media (width >= 1024px) and (height <= 860px) {
+    --cc-top: 56px;
+    --cc-bottom: 116px;
+    --cc-nav-gap: 34px;
+  }
+
+  /* phones and small tablets: the brochure line under the arrows stays above the floater */
+  @media (width < 768px) {
+    --cc-bottom: max(148px, var(--cc-nav-gap) + var(--cc-nav-h) + 44px + var(--floater-space, 0px) + 12px);
+  }
+
+  /* tablets: too narrow for the floater to sit between the brochure and the arrows, so the
+     arrows' row stays above it */
+  @media (768px <= width < 1200px) {
+    --cc-bottom: max(128px, var(--cc-nav-gap) + var(--cc-nav-h) + var(--floater-space, 0px) + 12px);
+  }
+
+  &.is-rushing {
+    --carousel-move: 0.45s;
+  }
+
+  /* as the header's own slide (header-hide.css) */
+  transition: --cc-header-room 0.5s cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+body.combat.header-tucked .cards.carousel {
+  --cc-header-room: 0px;
+}
+
+/* The section centres its content below its top padding (--nav-space, see
+   the carousel section rule above); these margins put the cards --cc-start
+   below the section's top whatever that padding is, with the brochure link
+   (44px) counted in */
+body.combat .cards.carousel:not(.is-static) {
+  margin-top: calc(var(--cc-start) - var(--cc-bottom) + var(--cc-nav-gap) + var(--cc-nav-h)
+    - var(--cc-overlap) + 44px - var(--nav-space, 0px));
+  margin-bottom: calc(-1 * var(--cc-overlap));
+}
+
+body.combat .cards.carousel .carousel-stage {
+  overflow: hidden clip;
+}
+
+body.combat .cards.carousel .carousel-track {
+  height: var(--cc-card-h);
+  perspective: none;
+}
+
+/* the card: a light panel, the photo inside it */
+body.combat .cards.carousel .card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: var(--cc-pad);
+  border-radius: var(--cc-radius);
+  background-color: #f1f1ef;
+  color: var(--combat-ink, #2e2e2e);
+
+  @media (width >= 768px) {
+    grid-template-rows: 1fr auto;
+    gap: 8px;
+  }
+
+  @media (width >= 1024px) {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) min(460px, 38%);
+  }
+}
+
+body.combat .cards.carousel .carousel-track .card {
+  --wash: 0;
+  --blur: 0px;
+
+  left: calc(50% - var(--cc-card-w) / 2);
+  flex: none;
+  width: var(--cc-card-w);
+  height: var(--cc-card-h);
+  opacity: 0.38;
+  transform: translateX(calc(var(--offset, 0) * (var(--cc-card-w) + var(--cc-gap))));
+  filter: none;
+
+  &::after {
+    content: none;
+  }
+
+  &.is-active {
+    opacity: 1;
+  }
+
+  &.is-hidden {
+    opacity: 0;
+  }
+}
+
+body.combat .cards.carousel .card-image {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--cc-radius) - var(--cc-pad));
+  background-color: #1e1e1e;
+  line-height: 0;
+
+  /* 1px past the clipped box on each side: while a card slides (fractional px) the GPU can draw
+     the photo and its box apart, and the dark backing showed through as a flickering line (Edge) */
+  p,
+  picture {
+    position: absolute;
+    inset: -1px;
+    margin: 0;
+  }
+}
+
+body.combat .cards.carousel .card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* a card taking the centre settles its photo in, as in the design */
+body.combat .cards.carousel .carousel-track .card.is-active .card-img {
+  animation: cards-carousel-combat-settle 1.4s cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes cards-carousel-combat-settle {
+  from {
+    transform: scale(1.08);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* the copy only shows on the centre card: it fades in over the second half
+   of a move and out over the first */
+body.combat .cards.carousel .card-body {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 14px 14px;
+  font-family: var(--font-family-base);
+  font-size: inherit;
+  font-weight: var(--font-weight-regular);
+  line-height: normal;
+  text-align: left;
+  text-transform: none;
+  color: inherit;
+
+  @media (width >= 768px) {
+    padding: 32px 28px 28px 24px;
+  }
+}
+
+body.combat .cards.carousel .carousel-track .card-body {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--carousel-move) / 2) linear;
+}
+
+body.combat .cards.carousel .carousel-track .card.is-active .card-body {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: calc(var(--carousel-move) / 2);
+}
+
+/* the tag: white caps on a black chip, as the prototype's .feat-card__tag */
+body.combat .cards.carousel .card-body .cc-tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 10px 5px;
+  border-radius: 6px;
+  background: #111;
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-white);
+
+  @media (width >= 768px) {
+    padding: 7px 12px 6px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+}
+
+body.combat .cards.carousel .card-body :is(h2, h3) {
+  margin: 10px 0 0;
+  font-family: var(--font-family-display);
+  font-size: 22px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.02;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #000;
+
+  @media (width >= 768px) {
+    margin-top: 20px;
+    font-size: clamp(22px, 2.15vw, 36px);
+  }
+}
+
+body.combat .cards.carousel .card-body .cc-copy {
+  max-width: 340px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--combat-ink, #2e2e2e);
+  opacity: 0.75;
+
+  @media (width >= 768px) {
+    margin-top: 20px;
+    font-size: clamp(14px, 1.25vw, 16px);
+    line-height: 1.5;
+  }
+}
+
+/* call to action: a small outline button at the foot of the copy */
+body.combat .cards.carousel .card-body > p:has(> a:only-child),
+body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
+  align-self: flex-start;
+  margin: 16px 0 0;
+
+  @media (width >= 768px) {
+    margin-top: auto;
+  }
+}
+
+body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 24px;
+  border: 1px solid #111;
+  border-radius: var(--combat-radius, 8px);
+  background: transparent;
+  color: #111;
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  line-height: normal;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+body.combat .cards.carousel .card-body > p > a:only-child:hover,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:hover {
+  background-color: rgb(0 0 0 / 6%);
+  color: #111;
+  text-decoration: none;
+}
+
+body.combat .cards.carousel .card-body > p > a:only-child:focus-visible,
+body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+/* short phones (the iPhone SE's 667 and less): the copy a little smaller and tighter, so the
+   photo keeps its room and all the copy shows; the Figma 375 x 815 and taller are unchanged */
+@media (width < 768px) and (height < 760px) {
+  body.combat .cards.carousel .card-body {
+    padding: 14px 12px 12px;
+  }
+
+  body.combat .cards.carousel .card-body .cc-tag {
+    padding: 5px 8px 4px;
+    font-size: 11px;
+  }
+
+  body.combat .cards.carousel .card-body :is(h2, h3) {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  body.combat .cards.carousel .card-body .cc-copy {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  body.combat .cards.carousel .card-body > p:has(> a:only-child),
+  body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
+    margin-top: 12px;
+  }
+
+  body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+  body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
+    height: 36px;
+    padding: 0 18px;
+    font-size: 11px;
+  }
+}
+
+/* very short phones (e.g. 320 x 568): one step smaller again */
+@media (width < 768px) and (height < 620px) {
+  body.combat .cards.carousel .card-body {
+    padding: 12px 10px 10px;
+  }
+
+  body.combat .cards.carousel .card-body :is(h2, h3) {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+
+  body.combat .cards.carousel .card-body .cc-copy {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  body.combat .cards.carousel .card-body > p:has(> a:only-child),
+  body.combat .cards.carousel .card-body .prosemirror-editor p:has(> a:only-child) {
+    margin-top: 10px;
+  }
+
+  body.combat .cards.carousel .card-body > p > a:only-child:any-link,
+  body.combat .cards.carousel .card-body .prosemirror-editor p > a:only-child:any-link {
+    height: 34px;
+  }
+}
+
+/* count and arrows: below the cards, on the right (the count on the left on
+   phones); the row lets clicks through to the brochure link beside it */
+body.combat .cards.carousel .carousel-nav {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: var(--cc-nav-h);
+  margin-top: var(--cc-nav-gap);
+  padding-inline: var(--cc-nav-inset);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+body.combat .cards.carousel .carousel-count {
+  margin: 0 auto 0 0;
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: normal;
+  font-variant-numeric: tabular-nums;
+
+  /* 60%, not the source's 40%: keeps "/ 06" above 4.5:1 on the light stage */
+  color: rgb(0 0 0 / 60%);
+
+  b {
+    margin-right: 6px;
+    font-weight: var(--font-weight-medium);
+    color: #000;
+  }
+
+  @media (width >= 768px) {
+    margin: 0 16px 0 0;
+  }
+}
+
+body.combat .cards.carousel .carousel-btn {
+  --carousel-icon-color: currentcolor;
+
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: #f1f1ef;
+  color: #111;
+  transition: background-color 0.25s, color 0.25s;
+
+  &:active {
+    background-color: #111;
+    color: var(--color-white);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: #111;
+      color: var(--color-white);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
+}
+
+/* the design's thin chevron (20px, 1.6 stroke); the Previous one is mirrored */
+body.combat .cards.carousel .carousel-icon {
+  width: 20px;
+  height: 20px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4.5 13 10l-5.5 5.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   Combat theme: Rail (tech and safety), as the prototype's #techTrack and
+   #safetyTrack. The cards take the height their section leaves the rail
+   (styles/theme-combat.css): 565px at 1440 x 900, 499-524px at 390 x 844,
+   under the heading, with the dashes 32px under them on phones, 51px from
+   900px. The soft edges stop above the dashes.
+   -------------------------------------------------------------------------- */
+body.combat .cards.rail {
+  --rail-dash-room: calc(32px + 1.5px);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  @media (width >= 900px) {
+    --rail-dash-room: calc(51px + 1.5px);
+  }
+}
+
+body.combat .cards.rail::before,
+body.combat .cards.rail::after {
+  bottom: var(--rail-dash-room);
+  height: auto;
+}
+
+body.combat .cards.rail .rail-track {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body.combat .cards.rail .rail-track > .card {
+  height: auto;
+}
+
+body.combat .cards.rail .rail-progress {
+  flex: none;
+  margin-top: calc(var(--rail-dash-room) - 1.5px);
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/* ==========================================================================
+   Combat motion (body.combat-motion: the Combat page with its snap motion
+   running, scripts/combat-motion.js): arrival reveals, played as the snap
+   move into the section runs (from .is-arriving, on under .is-current; a move
+   up arrives at the cards in place). --combat-arrive-at, set per section in
+   styles/theme-combat.css, is when they start after snap:start. Without
+   body.combat-motion, or under reduced motion, nothing here applies.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Rail (tech, safety): after the heading, the cards rise and grow from
+     0.94 as they fade in, the first three one after another, the rest with
+     the third (power3.out); the progress dashes fade in last. Safety comes on
+     a plain move; tech behind a Wave In edge, which starts it later, rises it
+     less and plays it faster, as on the prototype */
+  body.combat-motion main > .section:is(.is-arriving, .is-current):not([data-arrive='up']) .cards.rail {
+    --cards-rail-at: 0.14s;
+    --cards-rail-step: 0.1s;
+    --cards-rail-time: 0.5s;
+    --cards-rail-rise: 180px;
+    --cards-rail-progress-at: 0.64s;
+
+    .rail-track > .card {
+      --cards-arrive-y: var(--cards-rail-rise);
+      --cards-arrive-scale: 0.94;
+      --cards-arrive-i: 2;
+
+      animation: cards-combat-arrive var(--cards-rail-time) cubic-bezier(0.25, 1, 0.5, 1)
+        calc(var(--combat-arrive-at, 0s) + var(--cards-rail-at) + var(--cards-arrive-i) * var(--cards-rail-step))
+        backwards;
+    }
+
+    .rail-track > .card:nth-child(1) {
+      --cards-arrive-i: 0;
+    }
+
+    .rail-track > .card:nth-child(2) {
+      --cards-arrive-i: 1;
+    }
+
+    .rail-progress {
+      animation: cards-combat-arrive 0.18s linear
+        calc(var(--combat-arrive-at, 0s) + var(--cards-rail-progress-at)) backwards;
+    }
+  }
+
+  /* tech: the wave fades and rises the track as one; it is kept in view
+     while the cards inside arrive on their own */
+  body.combat-motion main > .section.wave-in:is(.is-arriving, .is-current):not([data-arrive='up']) .cards.rail {
+    --cards-rail-at: 0.03s;
+    --cards-rail-step: 0.07s;
+    --cards-rail-time: 0.34s;
+    --cards-rail-rise: 160px;
+    --cards-rail-progress-at: 0.34s;
+
+    .rail-track {
+      animation: cards-combat-hold 1.3s linear backwards;
+    }
+  }
+
+  /* Carousel (highlights): behind the Wave In edge the centre card rises
+     from off screen (power3.out), the cards beside it 0.12s later; the count
+     and arrows fade in after them. The wave's own fade and rise of the stage
+     and the controls are held off, so the cards show at once as they rise */
+  body.combat-motion main > .section:is(.is-arriving, .is-current):not([data-arrive='up']) .cards.carousel:not(.is-static) {
+    .carousel-stage,
+    .carousel-nav {
+      animation: cards-combat-hold 1.3s linear backwards;
+    }
+
+    .carousel-track > .card {
+      animation: cards-combat-rise 0.4s cubic-bezier(0.25, 1, 0.5, 1)
+        calc(var(--combat-arrive-at, 0s) + 0.12s) backwards;
+    }
+
+    .carousel-track > .card.is-active {
+      animation-delay: var(--combat-arrive-at, 0s);
+    }
+
+    .carousel-nav > * {
+      animation: cards-combat-arrive 0.2s cubic-bezier(0.5, 1, 0.89, 1)
+        calc(var(--combat-arrive-at, 0s) + 0.34s) backwards;
+    }
+
+    .carousel-nav > :nth-child(2) {
+      animation-delay: calc(var(--combat-arrive-at, 0s) + 0.38s);
+    }
+
+    .carousel-nav > :nth-child(3) {
+      animation-delay: calc(var(--combat-arrive-at, 0s) + 0.42s);
+    }
+  }
+}
+
+/* hidden, offset and scaled down into place: --cards-arrive-y, --cards-arrive-scale */
+@keyframes cards-combat-arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--cards-arrive-y, 0);
+    scale: var(--cards-arrive-scale, 1);
+  }
+
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+/* up from below the screen, without touching the card's own opacity */
+@keyframes cards-combat-rise {
+  from {
+    translate: 0 100vh;
+  }
+
+  to {
+    translate: none;
+  }
+}
+
+/* in place and fully shown: keeps a Wave In cut's fade and rise off a part
+   whose children arrive on their own */
+@keyframes cards-combat-hold {
+  from,
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}

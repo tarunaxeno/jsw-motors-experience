@@ -1,0 +1,158 @@
+{
+  "definitions": [
+    {
+      "title": "Tabs",
+      "id": "tabs",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Tabs",
+              "model": "tabs",
+              "filter": "tabs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Tab",
+      "id": "tab",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Tab",
+              "model": "tab",
+              "filter": "richtext"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "tabs",
+      "fields": [
+        {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Style",
+          "description": "Combine freely. Specs: a Fragment with a Columns block per tab. Locations: a Title and one image per tab. FAQ: one Accordion per tab after Tabs.",
+          "options": [
+            { "name": "Vertical", "value": "vertical" },
+            { "name": "Pills", "value": "pills" },
+            { "name": "Brackets", "value": "brackets" },
+            { "name": "Accordion on mobile", "value": "accordion-mobile" },
+            { "name": "Specs (comparison)", "value": "specs" },
+            { "name": "Locations (image tiles)", "value": "locations" },
+            { "name": "FAQ (accordions)", "value": "faq" }
+          ]
+        },
+        {
+          "component": "number",
+          "valueType": "number",
+          "name": "defaultTab",
+          "label": "Open Tab",
+          "description": "Which tab is open when the page loads (1 = first). A link to #tab-name opens that tab instead.",
+          "min": 1
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "activation",
+          "label": "Keyboard Activation",
+          "description": "Automatic opens a tab as the arrow keys reach it. Manual only moves focus, Enter or Space opens it (better when tabs load heavy content).",
+          "value": "auto",
+          "options": [
+            { "name": "Automatic", "value": "auto" },
+            { "name": "Manual", "value": "manual" }
+          ]
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "lightMode",
+          "label": "Light Mode",
+          "description": "On: the tabs sit on a white card with dark text. Off: they follow the section (light text on the default dark sections).",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "tab",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "title",
+          "label": "Tab Title",
+          "required": true,
+          "description": "Short label shown on the tab. Also used for the tab's link, e.g. #tab-specifications.",
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "content",
+          "label": "Content",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "name": "fragment",
+          "label": "Fragment (Optional)",
+          "description": "Show a fragment's content (any blocks) in this tab, below the Content. It loads when the tab is first opened."
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image (Optional)",
+          "description": "An image shown in this tab's panel.",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Image Alt Text",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "tab-faq",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "title",
+          "label": "Tab Title",
+          "required": true,
+          "description": "Short label shown on the tab. Its questions are the matching Accordion block after the Tabs block (the first accordion for the first tab, and so on).",
+          "validation": {
+            "maxLength": 40
+          }
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "tabs",
+      "components": [
+        "tab"
+      ]
+    },
+    {
+      "id": "tabs-full",
+      "components": []
+    }
+  ]
+}

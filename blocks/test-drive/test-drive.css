@@ -1,0 +1,1786 @@
+/* Test Drive Booking. The block also carries the reserve-flow class and loads reserve-flow.css
+   (test-drive.js), so the car column, fields, OTP boxes, variant tabs, swatches, consent ticks
+   and buttons are the pre-reserve form's own. This file adds what the reserve flow doesn't
+   have (progress, day and time tiles, the dealer select, summary, bookings, success), in the
+   same --rf-* tokens. */
+
+/* a tile's states (hover, checked, focus, off) follow its base rule; the selectors style
+   different states of one element and never compete for the same declaration */
+/* stylelint-disable no-descending-specificity */
+
+/* the section as the pre-reserve one: full bleed, as tall as its step, black */
+main > .section.test-drive-container {
+  height: auto;
+  min-height: 100svh;
+  margin: 0;
+  overflow: visible;
+  background: #000;
+  justify-content: flex-start;
+}
+
+main > .section.test-drive-container > .test-drive-wrapper {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- skeleton ----------
+   Until test-drive.js has built the form (it adds .reserve-flow), the block shows the form's
+   outline from this file alone, which arrives well before the script: the car band and the
+   Verify step (stepper, heading, intro, +91 and number, the two ticks, the button, the notice)
+   at their real sizes, so nothing jumps when the fields come in: "Book a test drive" on top,
+   then the steps, the step's title and intro, the fields. The section is shown for it
+   (aem.js keeps a section hidden until all of it has loaded). The shapes are a mask over a
+   shimmer: each one a rounded rectangle (an SVG without a viewBox keeps its corners at any
+   size) placed and sized as the field it stands for. */
+main > .section.test-drive-container:not([data-section-status="loaded"]) {
+  display: flex !important;
+}
+
+.test-drive:not(.reserve-flow) {
+  --td-sk-r3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='3'/%3E%3C/svg%3E");
+  --td-sk-r4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='4'/%3E%3C/svg%3E");
+  --td-sk-r8: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='8'/%3E%3C/svg%3E");
+  --td-sk-r12: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='12'/%3E%3C/svg%3E");
+  --td-sk-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50%25' cy='50%25' r='50%25'/%3E%3C/svg%3E");
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: #000;
+}
+
+/* the authored rows wait, unseen, for the script */
+.test-drive:not(.reserve-flow) > div {
+  display: none;
+}
+
+.test-drive:not(.reserve-flow)::before,
+.test-drive:not(.reserve-flow)::after {
+  content: '';
+  display: block;
+  background-size: 200% 100%;
+  animation: td-skeleton 1.4s linear infinite;
+}
+
+/* the car band, as .reserve-flow-media on phones here (a 236px car below the header, 12px under
+   it), with its slim price card (20px in, 10px up, 60px); the card layer stays put while the
+   shimmer under it moves */
+.test-drive:not(.reserve-flow)::before {
+  --td-sk-card: 20px calc(100% - 10px);
+
+  flex: 0 0 auto;
+  height: calc(248px + var(--nav-offset, 91px) - 32px);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='12' fill-opacity='.1'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, #d9d9d9 40%, #e6e6e6 50%, #d9d9d9 60%);
+  background-repeat: no-repeat;
+  background-size: calc(100% - 40px) 60px, 200% 100%;
+  animation-name: td-skeleton-media;
+}
+
+/* the Verify step, as .reserve-flow-panel (padding 36px 20px 48px); the stepper's circles sit
+   centred in quarters: a p% position puts p% of the shape at p% of the row, so each is moved by
+   p × its size - half its size (26px: -9.75, -3.25, 3.25, 9.75) */
+.test-drive:not(.reserve-flow)::after {
+  height: 509px;
+  margin: 20px 20px 48px;
+  background-image: linear-gradient(100deg, rgb(255 255 255 / 8%) 40%, rgb(255 255 255 / 16%) 50%, rgb(255 255 255 / 8%) 60%);
+  mask-image:
+    var(--td-sk-r4),
+    var(--td-sk-r4), var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot),
+    var(--td-sk-r4), var(--td-sk-r3), var(--td-sk-r3),
+    var(--td-sk-r12), var(--td-sk-r12),
+    var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3),
+    var(--td-sk-r8), var(--td-sk-r3), var(--td-sk-r3);
+  mask-position:
+    0 4px,
+    0 41px, calc(12.5% - 9.75px) 66px, calc(37.5% - 3.25px) 66px, calc(62.5% + 3.25px) 66px, calc(87.5% + 9.75px) 66px,
+    0 111px, 0 143px, 0 163px,
+    0 204px, 100% 204px,
+    0 280px, 25px 280px, 0 310px, 100% 310px, 100% 326px, 100% 342px, 25px 358px,
+    0 397px, 0 479px, 0 495px;
+  mask-size:
+    60% 18px,
+    132px 12px, 26px 26px, 26px 26px, 26px 26px, 26px 26px,
+    50% 14px, 100% 14px, 70% 14px,
+    68px 50px, calc(100% - 76px) 50px,
+    16px 16px, 65% 12px, 16px 16px, calc(100% - 25px) 12px, calc(100% - 25px) 12px, calc(100% - 25px) 12px, 45% 12px,
+    100% 48px, 100% 12px, 60% 12px;
+  mask-repeat: no-repeat;
+}
+
+/* short phones: the smaller car, and no "Step 1 of 4" line (everything under it 26px higher) */
+@media (width < 900px) and (height < 620px) {
+  .test-drive:not(.reserve-flow)::before {
+    height: calc(188px + var(--nav-offset, 91px) - 32px);
+  }
+
+  .test-drive:not(.reserve-flow)::after {
+    height: 483px;
+    mask-image:
+      var(--td-sk-r4),
+      var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot),
+      var(--td-sk-r4), var(--td-sk-r3), var(--td-sk-r3),
+      var(--td-sk-r12), var(--td-sk-r12),
+      var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3),
+      var(--td-sk-r8), var(--td-sk-r3), var(--td-sk-r3);
+    mask-position:
+      0 4px,
+      calc(12.5% - 9.75px) 40px, calc(37.5% - 3.25px) 40px, calc(62.5% + 3.25px) 40px, calc(87.5% + 9.75px) 40px,
+      0 85px, 0 117px, 0 137px,
+      0 178px, 100% 178px,
+      0 254px, 25px 254px, 0 284px, 100% 284px, 100% 300px, 100% 316px, 25px 332px,
+      0 371px, 0 453px, 0 469px;
+    mask-size:
+      60% 18px,
+      26px 26px, 26px 26px, 26px 26px, 26px 26px,
+      50% 14px, 100% 14px, 70% 14px,
+      68px 50px, calc(100% - 76px) 50px,
+      16px 16px, 65% 12px, 16px 16px, calc(100% - 25px) 12px, calc(100% - 25px) 12px, calc(100% - 25px) 12px, 45% 12px,
+      100% 48px, 100% 12px, 60% 12px;
+  }
+}
+
+@keyframes td-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes td-skeleton-media {
+  from {
+    background-position: var(--td-sk-card), 100% 0;
+  }
+
+  to {
+    background-position: var(--td-sk-card), -100% 0;
+  }
+}
+
+@media (width >= 900px) {
+  /* as the desktop .reserve-flow: the car column (46.8%) pinned, the form beside it */
+  .test-drive:not(.reserve-flow) {
+    display: grid;
+    grid-template-columns: 46.8% 1fr;
+    align-items: start;
+    min-height: 100dvh;
+  }
+
+  /* the price card 6% in (36px on the 1280 frame), 36px up, at most 527px wide */
+  .test-drive:not(.reserve-flow)::before {
+    --td-sk-card: 36px calc(100% - 36px);
+
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    min-height: 620px;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='16' fill-opacity='.1'/%3E%3C/svg%3E"),
+      linear-gradient(100deg, #d9d9d9 40%, #e6e6e6 50%, #d9d9d9 60%);
+    background-size: min(88%, 527px) 130px, 200% 100%;
+  }
+
+  /* the panel's padding (under the floating header, 12% from the car) and the form's 511px;
+     no "Step 1 of 4" line here: the names sit under the circles (64px: -24, -8, 8, 24) */
+  .test-drive:not(.reserve-flow)::after {
+    max-width: 511px;
+    height: 512px;
+    margin: calc(var(--nav-offset, 78px) + 32px) 48px 108px 12%;
+    mask-image:
+      var(--td-sk-r4),
+      var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot), var(--td-sk-dot),
+      var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3),
+      var(--td-sk-r4), var(--td-sk-r3), var(--td-sk-r3),
+      var(--td-sk-r8), var(--td-sk-r8),
+      var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3), var(--td-sk-r3),
+      var(--td-sk-r8), var(--td-sk-r3);
+    mask-position:
+      0 4px,
+      calc(12.5% - 9.75px) 56px, calc(37.5% - 3.25px) 56px, calc(62.5% + 3.25px) 56px, calc(87.5% + 9.75px) 56px,
+      calc(12.5% - 24px) 92px, calc(37.5% - 8px) 92px, calc(62.5% + 8px) 92px, calc(87.5% + 24px) 92px,
+      0 135px, 0 172px, 0 194px,
+      0 236px, 100% 236px,
+      0 309px, 25px 310px, 0 340px, 100% 340px, 100% 355px, 25px 370px,
+      0 408px, 0 498px;
+    mask-size:
+      70% 28px,
+      26px 26px, 26px 26px, 26px 26px, 26px 26px,
+      64px 10px, 64px 10px, 64px 10px, 64px 10px,
+      60% 18px, 84% 14px, 60% 14px,
+      56px 48px, calc(100% - 68px) 48px,
+      16px 16px, 55% 11px, 16px 16px, calc(100% - 25px) 11px, calc(100% - 25px) 11px, 50% 11px,
+      100% 48px, 70% 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-drive:not(.reserve-flow)::before,
+  .test-drive:not(.reserve-flow)::after,
+  .test-drive .td-skel {
+    animation: none;
+  }
+}
+
+/* the skeletons in the flow (test-drive-utils.js skeleton/bone): checking the customer, finding
+   showrooms, finding open times; each in the layout classes of what replaces it, every shape at
+   the size of the field, tile or line it stands for */
+.test-drive .td-skel {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(100deg, rgb(255 255 255 / 8%) 40%, rgb(255 255 255 / 16%) 50%, rgb(255 255 255 / 8%) 60%) 0 0 / 200% 100%;
+  animation: td-skeleton 1.4s linear infinite;
+}
+
+/* lines stacked without their margins collapsing, so two lines take the 40px two lines do */
+.test-drive .td-skel-text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* a line of 14px text (20px apart), a label (14px on 18px) */
+.test-drive .td-skel-line {
+  height: 14px;
+  margin: 3px 0;
+}
+
+.test-drive .td-skel-label {
+  height: 12px;
+  margin: 3px 0;
+}
+
+/* in a row (first | last on desktop) the two share it; in a column each keeps its height */
+.test-drive .td-skel-field {
+  flex: 1 1 auto;
+  height: var(--rf-field-height, 50px);
+  border-radius: var(--rf-field-radius, 12px);
+}
+
+/* Showroom | At home */
+.test-drive .td-skel-tabs {
+  height: 47px;
+  border-radius: 8px;
+}
+
+.test-drive .td-skel-day {
+  flex: 0 0 64px;
+  height: 76px;
+  border-radius: 8px;
+}
+
+.test-drive .td-skel-slot {
+  height: 48px;
+  border-radius: 8px;
+}
+
+.test-drive .td-skel-dot {
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+/* "Day" beside the chevrons; "Time" above the grid, 12px over it as the legend */
+.test-drive .td-skel-day-label {
+  width: 28px;
+}
+
+.test-drive .td-skel-legend {
+  width: 36px;
+  margin-bottom: 15px;
+}
+
+.test-drive .td-skel-w100 {
+  width: 100%;
+}
+
+.test-drive .td-skel-w55 {
+  width: 55%;
+}
+
+.test-drive .td-skel-w40 {
+  width: 40%;
+}
+
+.test-drive .td-skel-w30 {
+  width: 30%;
+}
+
+.test-drive .td-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.test-drive .td-screen[hidden] {
+  display: none;
+}
+
+.test-drive .td-step-title {
+  outline: none;
+}
+
+/* ---------- page heading + progress ----------
+   "Book a test drive" (the form's own heading, the same on every step) above the steps; each
+   step's title under them, a size down (an h3) */
+.test-drive .td-top {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.test-drive .td-page-title {
+  margin: 0;
+}
+
+/* phones: in the body font, so the page heading leads (the display face makes even 16px look
+   as large as it) */
+.test-drive.reserve-flow h3.td-step-title {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+@media (width >= 900px) {
+  .test-drive.reserve-flow h3.td-step-title {
+    font-family: var(--font-family-display);
+    font-size: 20px;
+    line-height: 24px;
+  }
+}
+
+.test-drive .td-progress-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* phones: "Step 2 of 4 · Car and place" (the names don't fit beside the circles) */
+.test-drive .td-progress-count {
+  color: var(--rf-muted);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* the stepper: a numbered circle per step, its name below, joined by a line */
+.test-drive .td-progress {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-drive .td-progress-step {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  color: rgb(255 255 255 / 55%);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* the line from this circle (13px: half of 26) to the next one's, 8px clear of both */
+.test-drive .td-progress-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 21px);
+  right: calc(-50% + 21px);
+  height: 1px;
+  background: rgb(255 255 255 / 18%);
+  transition: background-color 0.3s var(--rf-ease-out);
+}
+
+.test-drive .td-progress-step:is(.is-done, .is-past)::after {
+  background: rgb(255 255 255 / 60%);
+}
+
+.test-drive .td-progress-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+}
+
+.test-drive .td-progress-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.test-drive .td-progress-btn:hover .td-progress-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.test-drive .td-progress-btn:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--rf-text);
+  outline-offset: 2px;
+}
+
+.test-drive .td-progress-dot {
+  display: grid;
+  flex: 0 0 26px;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+  transition: background-color 0.3s var(--rf-ease-out), border-color 0.3s var(--rf-ease-out), color 0.3s var(--rf-ease-out);
+}
+
+.test-drive .td-progress-name {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-drive .td-progress-step.is-current {
+  color: var(--rf-text);
+}
+
+.test-drive .td-progress-step.is-current .td-progress-dot {
+  border-color: #fff;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.test-drive .td-progress-step.is-done {
+  color: rgb(255 255 255 / 85%);
+}
+
+/* done: a tick in place of the number */
+.test-drive .td-progress-step.is-done .td-progress-dot {
+  border-color: rgb(255 255 255 / 70%);
+}
+
+.test-drive .td-progress-step.is-done .td-progress-num {
+  display: none;
+}
+
+.test-drive .td-progress-step.is-done .td-progress-dot::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (width < 600px) {
+  .test-drive .td-progress-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (width >= 600px) {
+  .test-drive .td-progress-count {
+    display: none;
+  }
+}
+
+/* ---------- shared bits ---------- */
+.test-drive .td-error {
+  color: var(--rf-error-text);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  line-height: 16px;
+}
+
+.test-drive .td-note {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--rf-field-bg);
+  color: rgb(255 255 255 / 80%);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  line-height: 16px;
+}
+
+.test-drive .td-note a {
+  color: var(--rf-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.test-drive .td-retry,
+.test-drive .td-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.test-drive .td-lookup:empty,
+.test-drive .td-outcome:empty,
+.test-drive .td-retry[hidden] {
+  display: none;
+}
+
+.test-drive .td-details {
+  gap: 16px;
+}
+
+/* overrides of reserve-flow.css rules are written .test-drive.reserve-flow: that file loads
+   after this one (test-drive.js), so an equal selector would lose */
+
+/* accessibility over the pre-reserve look in two places (AA contrast): the "+91" in the muted
+   grey (the reserve flow's 30% reads 2.7:1), and the number stays legible while a code is out
+   (the reserve flow dims it to 55%) */
+.test-drive.reserve-flow .reserve-flow-code {
+  color: var(--rf-muted);
+}
+
+.test-drive.reserve-flow .reserve-flow-form.is-locked .reserve-flow-fields {
+  opacity: 1;
+}
+
+/* the car card names the model (the pre-reserve one shows a short price): sized to one line */
+.test-drive.reserve-flow .reserve-flow-price-amount {
+  overflow: hidden;
+  font-size: 20px;
+  line-height: 26px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* an open dropdown list stays above the pinned button bar */
+.test-drive.reserve-flow .reserve-flow-listbox {
+  z-index: 6;
+}
+
+/* a tab that can't be picked (At home where the dealer doesn't offer it) */
+.test-drive .reserve-flow-tabs [role="radio"][aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.test-drive .td-model-line:empty {
+  display: none;
+}
+
+.test-drive .td-modes .reserve-flow-actions,
+.test-drive .td-modes .reserve-flow-hint {
+  margin-top: 2px;
+}
+
+/* ---------- date and time: tiles in the variant tabs' look ---------- */
+.test-drive .td-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.test-drive .td-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.test-drive .td-group > legend {
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.test-drive :is(.td-day, .td-slot) {
+  position: relative;
+}
+
+.test-drive :is(.td-day, .td-slot) > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.test-drive :is(.td-day, .td-slot) > input:disabled {
+  cursor: not-allowed;
+}
+
+.test-drive :is(.td-day, .td-slot) > label {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--rf-field-bg);
+  color: rgb(255 255 255 / 80%);
+  text-align: center;
+  transition: background-color 0.3s var(--rf-ease-out), color 0.3s var(--rf-ease-out);
+}
+
+.test-drive :is(.td-day, .td-slot):hover:not(.is-off, :has(:checked)) > label {
+  background: rgb(255 255 255 / 14%);
+}
+
+.test-drive :is(.td-day, .td-slot):has(:checked) > label {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.test-drive :is(.td-day, .td-slot):has(:focus-visible) > label {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.test-drive :is(.td-day, .td-slot).is-off > label {
+  background: rgb(255 255 255 / 4%);
+  color: rgb(255 255 255 / 45%);
+}
+
+/* the "Day" row: its label, and the chevrons that page the strip */
+.test-drive .td-days-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+
+.test-drive .td-days-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.test-drive .td-days-arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rf-field-bg);
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.test-drive .td-days-arrow:hover:not(:disabled) {
+  background: rgb(255 255 255 / 18%);
+}
+
+.test-drive .td-days-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.test-drive .td-days-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* the select's chevron, turned to point back and on */
+.test-drive .td-days-arrow .reserve-flow-chevron {
+  margin: 0;
+}
+
+.test-drive .td-days-prev .reserve-flow-chevron {
+  margin-left: 3px;
+  transform: rotate(135deg);
+}
+
+.test-drive .td-days-next .reserve-flow-chevron {
+  margin-right: 3px;
+  transform: rotate(-45deg);
+}
+
+.test-drive .td-days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scroll-snap-type: x mandatory;
+
+  /* no scrollbar: the chevrons page it (a swipe and the arrow keys still move it) */
+  scrollbar-width: none;
+}
+
+.test-drive .td-days::-webkit-scrollbar {
+  display: none;
+}
+
+.test-drive .td-day {
+  flex: 0 0 64px;
+  height: 76px;
+  scroll-snap-align: start;
+}
+
+.test-drive :is(.td-day-name, .td-day-month) {
+  font-size: 11px;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.test-drive .td-day-num {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.test-drive .td-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.test-drive .td-slot {
+  height: 48px;
+}
+
+.test-drive .td-slot-time {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.test-drive .td-slot.is-off .td-slot-time {
+  text-decoration: line-through;
+}
+
+.test-drive .td-slot-why {
+  font-size: 10px;
+  line-height: 12px;
+  text-transform: uppercase;
+}
+
+.test-drive .td-slots .td-slot.is-current > label {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%);
+}
+
+.test-drive .td-slots-group > :is(.td-note, .td-error) {
+  margin-top: 12px;
+}
+
+.test-drive .td-picker-status:empty {
+  display: none;
+}
+
+/* ---------- confirm ---------- */
+.test-drive .td-summary {
+  display: grid;
+  grid-template-columns: minmax(56px, auto) 1fr;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--rf-field-bg);
+}
+
+.test-drive .td-summary dt {
+  color: var(--rf-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.test-drive .td-summary dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.test-drive .td-summary dd .reserve-flow-link {
+  font-size: 12px;
+}
+
+.test-drive .td-addons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* the consent rows' own spacing (consent ~ consent) is for the reserve flow's two consents */
+.test-drive .td-addons .reserve-flow-consent ~ .reserve-flow-consent {
+  margin-top: 0;
+}
+
+.test-drive .td-reverify {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+/* ---------- success ----------
+   one block on top (the tick beside the heading, centred on it; what was booked under it),
+   then What happens next and the buttons, closer than the other steps' sections */
+.test-drive.reserve-flow .td-screen-success {
+  gap: 28px;
+}
+
+.test-drive .td-success-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.test-drive .td-success-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.test-drive .td-success-title .td-step-title {
+  min-width: 0;
+}
+
+.test-drive .td-success-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.test-drive .td-tick-art {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.test-drive .td-tick-art svg {
+  width: 48px;
+  height: 48px;
+}
+
+.test-drive .td-tick-circle {
+  fill: none;
+  stroke: var(--rf-success);
+  stroke-width: 2;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: td-draw 0.7s var(--rf-ease-out) forwards;
+}
+
+.test-drive .td-tick-mark {
+  fill: none;
+  stroke: var(--rf-success);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: td-draw 0.5s 0.45s var(--rf-ease-out) forwards;
+}
+
+@keyframes td-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.test-drive .td-booking-id {
+  color: var(--rf-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.test-drive .td-booking-id strong {
+  color: var(--rf-text);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.test-drive .td-next-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--rf-field-bg);
+}
+
+.test-drive .td-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: rgb(255 255 255 / 80%);
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 20px;
+}
+
+/* ---------- the main button (+ a one-line summary), pinned to the bottom on phones ---------- */
+.test-drive .td-cta {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px -20px 0;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  background: rgb(0 0 0 / 78%);
+  backdrop-filter: blur(14px);
+}
+
+.test-drive .td-cta[hidden] {
+  display: none;
+}
+
+.test-drive .td-legal {
+  margin-top: 20px;
+}
+
+.test-drive .td-cta-summary {
+  overflow: hidden;
+  color: var(--rf-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-drive .td-cta-summary:empty {
+  display: none;
+}
+
+.test-drive .td-cta-row {
+  flex-wrap: nowrap;
+}
+
+/* Go back and the main button share the row, as the pre-reserve form's */
+.test-drive .td-cta-row .reserve-flow-btn {
+  flex: 1 1 auto;
+}
+
+.test-drive.reserve-flow .reserve-flow-btn.td-danger {
+  border-color: var(--rf-error);
+  color: var(--rf-error-text);
+}
+
+.test-drive .reserve-flow-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- my bookings ---------- */
+.test-drive .td-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-drive .td-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--rf-field-bg);
+}
+
+.test-drive .td-card > :is(.reserve-flow-actions, .td-note, .td-panel) {
+  grid-column: 1 / -1;
+}
+
+.test-drive .td-card.is-flash {
+  animation: td-flash 1.6s ease-out;
+}
+
+@keyframes td-flash {
+  0% { box-shadow: 0 0 0 2px #fff; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.test-drive .td-card-car {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 60%, var(--td-swatch, #808080) 0 22%, #d9d9d9 23%);
+}
+
+.test-drive .td-card-car img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.test-drive .td-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.test-drive .td-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.test-drive .td-card .td-card-title {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.test-drive .td-card-when {
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+}
+
+.test-drive :is(.td-card-place, .td-card-id) {
+  color: var(--rf-muted);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+  line-height: 16px;
+}
+
+/* online reschedules left, under the booking ID */
+.test-drive .td-card-left {
+  color: var(--rf-success);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.test-drive .td-chip {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.test-drive .td-chip-upcoming {
+  background: var(--rf-success-bg);
+  color: var(--rf-success);
+}
+
+.test-drive .td-chip-soon {
+  background: rgb(255 191 71 / 14%);
+  color: var(--rf-warning);
+}
+
+.test-drive .td-chip-cancelled {
+  background: var(--rf-error-bg);
+  color: var(--rf-error-text);
+}
+
+.test-drive .td-chip-completed {
+  background: var(--rf-field-bg);
+  color: var(--rf-muted);
+}
+
+.test-drive .td-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.test-drive .td-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.test-drive .td-reasons .reserve-flow-consent ~ .reserve-flow-consent {
+  margin-top: 0;
+}
+
+/* a reason: the consent tick's row with a round mark */
+.test-drive .reserve-flow-consent input[type="radio"] {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  opacity: 0;
+}
+
+.test-drive.reserve-flow .td-radio {
+  border-radius: 50%;
+}
+
+.test-drive.reserve-flow .reserve-flow-consent input:checked + .reserve-flow-check.td-radio {
+  border-color: #fff;
+  background: radial-gradient(circle, #fff 0 4px, transparent 4.5px);
+}
+
+.test-drive.reserve-flow .reserve-flow-consent input:focus-visible + .td-radio {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.test-drive .td-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  padding: 14px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--rf-field-radius);
+  background: var(--rf-field-bg);
+  color: var(--rf-text);
+  font: inherit;
+  font-size: var(--rf-field-font);
+  font-weight: var(--font-weight-regular);
+  resize: vertical;
+}
+
+.test-drive .td-textarea:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%);
+}
+
+.test-drive .td-textarea[aria-invalid="true"] {
+  border-color: var(--rf-error);
+  background: var(--rf-error-bg);
+}
+
+.test-drive .td-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.test-drive .td-bookings-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+/* At home tapped at a showroom without home drives: the nearby showrooms that do offer it,
+   as the dealer list's rows (name, then distance and address) */
+.test-drive .td-home-dealers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-drive .td-home-dealer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--rf-field-radius, 12px);
+  background: var(--rf-field-bg);
+  color: var(--rf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s var(--rf-ease-out);
+}
+
+.test-drive .td-home-dealer:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.test-drive .td-home-dealer:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.test-drive .td-home-dealer-name {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.test-drive .td-home-dealer-area {
+  color: var(--rf-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Upcoming | Past | Cancelled: the pre-reserve form's segmented tabs (reserve-flow.css styles
+   its radios; these are tabs), each with its count, right over their list; the bar as wide as
+   the form, as the model and Showroom | At home tabs, each tab an equal share */
+.test-drive .td-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.test-drive.reserve-flow .td-booking-tabs {
+  align-self: stretch;
+  width: auto;
+}
+
+.test-drive.reserve-flow .td-booking-tabs [role="tab"] {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgb(255 255 255 / 60%);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.3s var(--rf-ease-out), color 0.3s var(--rf-ease-out);
+}
+
+.test-drive.reserve-flow .td-booking-tabs [role="tab"]:hover {
+  color: var(--rf-text);
+}
+
+.test-drive.reserve-flow .td-booking-tabs [aria-selected="true"],
+.test-drive.reserve-flow .td-booking-tabs [aria-selected="true"]:hover {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.test-drive.reserve-flow .td-booking-tabs [role="tab"]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.test-drive .td-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 12%);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.test-drive [aria-selected="true"] > .td-tab-count {
+  background: rgb(0 0 0 / 10%);
+}
+
+.test-drive .td-tab-empty {
+  padding: 20px 0;
+}
+
+/* ---------- live region, toast, prototype panel ---------- */
+.test-drive .td-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.test-drive .td-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(132px + env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: min(92vw, 420px);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #191919;
+  font-size: 12px;
+  line-height: 16px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s var(--rf-ease-out);
+}
+
+.test-drive .td-toast:empty {
+  visibility: hidden;
+}
+
+.test-drive .td-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* phones: the car drops below the floating header (its roof was under the bar), as the
+   pre-reserve form's payment screens. The band is shorter than the reserve flow's (a 236px car,
+   12px under it) and the form above the number tighter, so the number field and the pinned
+   Get OTP show together on a phone's first screen (Safari's toolbars included) */
+@media (width < 900px) {
+  .test-drive.reserve-flow .reserve-flow-media {
+    --rf-car-drop: calc(var(--nav-offset, 91px) - 32px);
+    --rf-car-lift: 12px;
+    --td-car-h: 236px;
+
+    height: calc(var(--td-car-h) + var(--rf-car-drop) + var(--rf-car-lift));
+  }
+
+  .test-drive.reserve-flow .reserve-flow-panel {
+    padding-top: 20px;
+  }
+
+  .test-drive .td-top {
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .test-drive.reserve-flow .td-screen-verify > .reserve-flow-group {
+    gap: 24px;
+  }
+
+  /* a slimmer card over the smaller car, so it covers the floor, not the car */
+  .test-drive.reserve-flow .reserve-flow-price {
+    bottom: 10px;
+    gap: 4px;
+    padding: 10px 14px;
+  }
+
+  .test-drive.reserve-flow .reserve-flow-price-label {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .test-drive.reserve-flow .reserve-flow-price-amount {
+    font-size: 17px;
+    line-height: 22px;
+  }
+}
+
+/* short phones (an SE in Safari): a smaller car still, and no "Step 1 of 4" line (the circles
+   and the step's title say where you are) */
+@media (width < 900px) and (height < 620px) {
+  .test-drive.reserve-flow .reserve-flow-media {
+    --td-car-h: 176px;
+  }
+
+  .test-drive .td-progress-count {
+    display: none;
+  }
+}
+
+@media (width < 380px) {
+  .test-drive .td-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 600px) {
+  .test-drive .td-bookings-cta {
+    align-items: flex-start;
+  }
+}
+
+@media (width >= 900px) {
+  /* desktop intro: 16px on 22px, one line; the tabs as wide as their two buttons */
+  .test-drive .td-skel-line {
+    height: 16px;
+  }
+
+  .test-drive .td-skel-phone {
+    display: none;
+  }
+
+  .test-drive .td-skel-tabs {
+    width: 332px;
+  }
+
+  /* desktop: Go back | Continue stay in reach too, pinned to the bottom of the form column */
+  .test-drive .td-cta {
+    margin: 8px 0 0;
+    padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .test-drive .td-cta-summary {
+    display: none;
+  }
+
+  .test-drive :is(.td-top, .td-cta, .td-legal) {
+    max-width: 511px;
+  }
+
+  .test-drive .td-toast {
+    bottom: 32px;
+  }
+
+  .test-drive.reserve-flow .reserve-flow-price-amount {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  /* Car and place spaced as the pre-reserve "Build your Combat" step */
+  .test-drive.reserve-flow .td-screen-car {
+    gap: 32px;
+  }
+}
+
+/* ================= light theme (the block's Theme option: Light adds .light) =================
+   Dark is the pre-reserve form's look and the default. Light turns it over: the reserve flow's
+   colour tokens first, then each place reserve-flow.css or this file sets white on black outright
+   (this block's selectors outrank both). Colours on the car picture (the price card) stay as
+   they are. Status colours are darker so they read on white (AA). */
+main > .section.test-drive-container:has(.test-drive.light) {
+  background: #fff;
+}
+
+.test-drive.reserve-flow.light {
+  --rf-text: #1a1a1a;
+  --rf-muted: rgb(0 0 0 / 62%);
+  --rf-faint: rgb(0 0 0 / 40%);
+  --rf-field-bg: rgb(0 0 0 / 5%);
+  --rf-note: rgb(0 0 0 / 62%);
+  --rf-error: #d92d4a;
+  --rf-error-text: #c4213b;
+  --rf-error-bg: rgb(217 45 74 / 8%);
+  --rf-success: #0a6644;
+  --rf-success-bg: rgb(10 102 68 / 8%);
+  --rf-warning: #8a5a00;
+
+  background: #fff;
+}
+
+/* the price card sits on the car picture, dark and see-through in both themes: its text stays
+   white (light's dark tokens would sink into it) */
+.test-drive.reserve-flow.light .reserve-flow-price {
+  --rf-text: #fff;
+  --rf-muted: rgb(255 255 255 / 70%);
+
+  color: #fff;
+}
+
+/* fields */
+.test-drive.reserve-flow.light input::placeholder {
+  color: rgb(0 0 0 / 45%);
+}
+
+.test-drive.reserve-flow.light input:focus-visible,
+.test-drive.reserve-flow.light .reserve-flow-select:focus-visible {
+  border-color: rgb(0 0 0 / 60%);
+}
+
+.test-drive.reserve-flow.light input:not(.reserve-flow-code):hover,
+.test-drive.reserve-flow.light .reserve-flow-select:hover:not(:disabled) {
+  background-color: rgb(0 0 0 / 8%);
+}
+
+.test-drive.reserve-flow.light input:not(.reserve-flow-code):focus {
+  background-color: rgb(0 0 0 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+.test-drive.reserve-flow.light .td-textarea:focus-visible {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 35%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-label {
+  color: rgb(0 0 0 / 75%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-label.is-muted {
+  color: rgb(0 0 0 / 58%);
+}
+
+/* ticks and radios: dark when ticked, a white mark */
+.test-drive.reserve-flow.light .reserve-flow-check {
+  border-color: rgb(0 0 0 / 55%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-consent input:checked + .reserve-flow-check {
+  border-color: #1a1a1a;
+  background: #1a1a1a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+.test-drive.reserve-flow.light .reserve-flow-consent input:checked + .reserve-flow-check.td-radio {
+  border-color: #1a1a1a;
+  background: radial-gradient(circle, #1a1a1a 0 4px, transparent 4.5px);
+}
+
+/* buttons: the main one dark, the outline ones dark-ruled */
+.test-drive.reserve-flow.light .reserve-flow-btn {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.test-drive.reserve-flow.light .reserve-flow-btn:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+
+.test-drive.reserve-flow.light .reserve-flow-btn.is-outline {
+  background: transparent;
+  color: #1a1a1a;
+}
+
+.test-drive.reserve-flow.light .reserve-flow-btn.is-outline:hover:not(:disabled) {
+  background: rgb(0 0 0 / 6%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-btn.td-danger {
+  border-color: var(--rf-error);
+  color: var(--rf-error-text);
+}
+
+.test-drive.reserve-flow.light :is(.reserve-flow-otp-number, .reserve-flow-link) {
+  color: #1a1a1a;
+}
+
+/* every focus ring dark */
+.test-drive.reserve-flow.light :is(.reserve-flow-btn, .reserve-flow-tabs [role="radio"], .td-booking-tabs [role="tab"], .td-days-arrow, .td-progress-btn):focus-visible,
+.test-drive.reserve-flow.light .reserve-flow-consent input:focus-visible + .reserve-flow-check,
+.test-drive.reserve-flow.light :is(.td-day, .td-slot):has(:focus-visible) > label {
+  outline-color: #1a1a1a;
+}
+
+/* tabs (model, Showroom | At home, Upcoming | Past | Cancelled): the chosen one dark */
+.test-drive.reserve-flow.light :is(.reserve-flow-tabs [role="radio"], .td-booking-tabs [role="tab"]) {
+  color: rgb(0 0 0 / 62%);
+}
+
+.test-drive.reserve-flow.light .td-booking-tabs [role="tab"]:hover {
+  color: #1a1a1a;
+}
+
+.test-drive.reserve-flow.light :is(.reserve-flow-tabs [aria-checked="true"], .td-booking-tabs [aria-selected="true"], .td-booking-tabs [aria-selected="true"]:hover) {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.test-drive.reserve-flow.light .td-tab-count {
+  background: rgb(0 0 0 / 8%);
+}
+
+.test-drive.reserve-flow.light [aria-selected="true"] > .td-tab-count {
+  background: rgb(255 255 255 / 20%);
+}
+
+/* the dealer dropdown and its list */
+.test-drive.reserve-flow.light .reserve-flow-select-value {
+  color: rgb(0 0 0 / 90%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-select:disabled .reserve-flow-select-value {
+  color: rgb(0 0 0 / 40%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-chevron {
+  border-color: rgb(0 0 0 / 65%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-listbox {
+  border: 1px solid rgb(0 0 0 / 8%);
+  background: #fff;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 16%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-listbox [role="option"] {
+  color: rgb(0 0 0 / 90%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-listbox :is([role="option"]:hover, [role="option"]:focus, [aria-selected="true"]) {
+  background: rgb(0 0 0 / 6%);
+}
+
+.test-drive.reserve-flow.light .reserve-flow-distance {
+  color: rgb(0 0 0 / 58%);
+}
+
+.test-drive.reserve-flow.light .td-home-dealer:hover {
+  background: rgb(0 0 0 / 8%);
+}
+
+.test-drive.reserve-flow.light .td-home-dealer:focus-visible {
+  outline-color: #1a1a1a;
+}
+
+/* the stepper */
+.test-drive.reserve-flow.light .td-progress-step {
+  color: rgb(0 0 0 / 58%);
+}
+
+.test-drive.reserve-flow.light .td-progress-step:not(:last-child)::after {
+  background: rgb(0 0 0 / 15%);
+}
+
+.test-drive.reserve-flow.light .td-progress-step:is(.is-done, .is-past)::after {
+  background: rgb(0 0 0 / 55%);
+}
+
+.test-drive.reserve-flow.light .td-progress-dot {
+  border-color: rgb(0 0 0 / 30%);
+}
+
+.test-drive.reserve-flow.light .td-progress-step.is-current {
+  color: #1a1a1a;
+}
+
+.test-drive.reserve-flow.light .td-progress-step.is-current .td-progress-dot {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.test-drive.reserve-flow.light .td-progress-step.is-done {
+  color: rgb(0 0 0 / 80%);
+}
+
+.test-drive.reserve-flow.light .td-progress-step.is-done .td-progress-dot {
+  border-color: rgb(0 0 0 / 65%);
+}
+
+.test-drive.reserve-flow.light .td-progress-step.is-done .td-progress-dot::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%231a1a1a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 7.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+
+/* day and time tiles, the chevrons */
+.test-drive.reserve-flow.light :is(.td-day, .td-slot) > label {
+  color: rgb(0 0 0 / 80%);
+}
+
+.test-drive.reserve-flow.light :is(.td-day, .td-slot):hover:not(.is-off, :has(:checked)) > label {
+  background: rgb(0 0 0 / 9%);
+}
+
+.test-drive.reserve-flow.light :is(.td-day, .td-slot):has(:checked) > label {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+/* a full or too-soon tile still reads (struck through, its reason under it) */
+.test-drive.reserve-flow.light :is(.td-day, .td-slot).is-off > label {
+  background: rgb(0 0 0 / 3%);
+  color: rgb(0 0 0 / 58%);
+}
+
+.test-drive.reserve-flow.light .td-slots .td-slot.is-current > label {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 55%);
+}
+
+.test-drive.reserve-flow.light .td-days-arrow:hover:not(:disabled) {
+  background: rgb(0 0 0 / 10%);
+}
+
+/* notes, panels, cards */
+.test-drive.reserve-flow.light .td-note {
+  color: rgb(0 0 0 / 70%);
+}
+
+.test-drive.reserve-flow.light .td-next {
+  color: rgb(0 0 0 / 75%);
+}
+
+.test-drive.reserve-flow.light .td-reverify {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 10%);
+}
+
+.test-drive.reserve-flow.light .td-panel {
+  border-top-color: rgb(0 0 0 / 10%);
+}
+
+.test-drive.reserve-flow.light .td-offer {
+  background: rgb(0 0 0 / 4%);
+}
+
+.test-drive.reserve-flow.light .td-chip-soon {
+  background: rgb(255 191 71 / 22%);
+}
+
+.test-drive.reserve-flow.light .td-card.is-flash {
+  animation-name: td-flash-light;
+}
+
+@keyframes td-flash-light {
+  0% { box-shadow: 0 0 0 2px #1a1a1a; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* the pinned Go back | Continue bar, the toast */
+.test-drive.reserve-flow.light .td-cta {
+  border-top-color: rgb(0 0 0 / 8%);
+  background: rgb(255 255 255 / 88%);
+}
+
+.test-drive.reserve-flow.light .td-toast {
+  background: #1a1a1a;
+  color: #fff;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 20%);
+}
+
+/* the skeletons: dark shapes shimmering on white */
+.test-drive.light:not(.reserve-flow) {
+  background: #fff;
+}
+
+.test-drive.light:not(.reserve-flow)::after,
+.test-drive.reserve-flow.light .td-skel {
+  background-image: linear-gradient(100deg, rgb(0 0 0 / 6%) 40%, rgb(0 0 0 / 11%) 50%, rgb(0 0 0 / 6%) 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-drive *,
+  .test-drive *::before,
+  .test-drive *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .test-drive .td-tick-circle,
+  .test-drive .td-tick-mark {
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "definitions": [
+    {
+      "title": "Section",
+      "id": "section",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/section/v1/section",
+            "template": {
+              "model": "section"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "section",
+      "fields": [
+        {
+          "component": "text",
+          "name": "name",
+          "label": "Section Name",
+          "description": "The label shown for this section in the Content Tree"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "anchor",
+          "label": "Anchor",
+          "description": "Optional. A short id such as safety, so a link to #safety scrolls to this section. Lowercase letters, numbers and dashes; use each one once per page."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "navLabel",
+          "label": "Side navigation label",
+          "description": "Optional: this section's name in the page's side navigation, e.g. Technology. The side navigation shows when at least one section has one."
+        },
+        {
+          "component": "multiselect",
+          "name": "style",
+          "label": "Style",
+          "description": "1.No Snap - Disables scroll-snap. 2.Hide Scroll Indicator - Hides hero scroll cue. 3.Article Hero - Add Image, Breadcrumb, Title, and Article Info. 4.Article Body - Styles article content. 5.Primary V2 Buttons - Uses Primary V2 style for section primary buttons. 6.Collage - Add Title, Text, and 8 Images. 7.Image Gradient - Darkens the bottom of section images and videos. 8.Wave In - Rises over previous section with a wave edge on scroll. 9.Side Panel (popups) - Opens /modals/ popups as a full-height right panel. 10.Product Page - Light background, dark text, and product layouts for Carousel, Vertical Tabs, Accordion, and Spec Table. 11.Statement - Large animated text; add only a short Title. 12.Hide Header - Hides header on scroll down; shows on scroll up. 13.Show Floater - Displays the Floater. 14.Reserve Band - Compact black band: add Title, labeled brochure links, utility link, and 2 buttons.",
+          "options": [
+            {
+              "name": "No Snap",
+              "value": "no-snap"
+            },
+            {
+              "name": "Hide Scroll Indicator",
+              "value": "hide-scroll"
+            },
+            {
+              "name": "Article Hero",
+              "value": "article-hero"
+            },
+            {
+              "name": "Article Body",
+              "value": "article-body"
+            },
+            {
+              "name": "Primary V2 Buttons",
+              "value": "primary-v2-buttons"
+            },
+            {
+              "name": "Collage",
+              "value": "collage"
+            },
+            {
+              "name": "Image Gradient",
+              "value": "media-gradient"
+            },
+            {
+              "name": "Wave In",
+              "value": "wave-in"
+            },
+            {
+              "name": "Side Panel (popups)",
+              "value": "side-panel"
+            },
+            {
+              "name": "Product Page",
+              "value": "light"
+            },
+            {
+              "name": "Statement",
+              "value": "statement"
+            },
+            {
+              "name": "Hide Header",
+              "value": "hide-header"
+            },
+            {
+              "name": "FAQ Columns",
+              "value": "faq-columns"
+            },
+            {
+              "name": "FAQ Center",
+              "value": "faq-center"
+            },
+            {
+              "name": "Show Floater",
+              "value": "show-floater"
+            },
+            {
+              "name": "Reserve Band",
+              "value": "reserve-band"
+            }
+          ]
+        },
+        {
+          "component": "select",
+          "name": "padding-top",
+          "label": "Padding Top",
+          "description": "Optional. Leave on Default to keep the section's standard spacing.",
+          "value": "",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "16px",
+              "value": "16px"
+            },
+            {
+              "name": "24px",
+              "value": "24px"
+            },
+            {
+              "name": "32px",
+              "value": "32px"
+            },
+            {
+              "name": "48px",
+              "value": "48px"
+            },
+            {
+              "name": "64px",
+              "value": "64px"
+            },
+            {
+              "name": "80px",
+              "value": "80px"
+            }
+          ]
+        },
+        {
+          "component": "select",
+          "name": "padding-bottom",
+          "label": "Padding Bottom",
+          "description": "Optional. Leave on Default to keep the section's standard spacing.",
+          "value": "",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "16px",
+              "value": "16px"
+            },
+            {
+              "name": "24px",
+              "value": "24px"
+            },
+            {
+              "name": "32px",
+              "value": "32px"
+            },
+            {
+              "name": "48px",
+              "value": "48px"
+            },
+            {
+              "name": "64px",
+              "value": "64px"
+            },
+            {
+              "name": "80px",
+              "value": "80px"
+            }
+          ]
+        },
+        {
+          "component": "select",
+          "name": "text-align",
+          "label": "Text Alignment",
+          "description": "Optional. Aligns the section's titles and text. Leave on Default to keep the standard alignment.",
+          "value": "",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "Left",
+              "value": "left"
+            },
+            {
+              "name": "Center",
+              "value": "center"
+            },
+            {
+              "name": "Right",
+              "value": "right"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "section",
+      "components": [
+        "text",
+        "image",
+        "button",
+        "title",
+        "hero",
+        "cards",
+        "columns",
+        "fragment",
+        "social-deck",
+        "countdown",
+        "register-form",
+        "test-drive",
+        "strip-teaser",
+        "featured-blogs",
+        "content-listing",
+        "related-blogs",
+        "article-carousel",
+        "breadcrumb",
+        "article-info",
+        "spec-table",
+        "table",
+        "stats-production",
+        "featured-intro",
+        "events",
+        "embed",
+        "video",
+        "dealer-locator",
+        "reserve-flow",
+        "reserve-status",
+        "interactive-showcase",
+        "tabs",
+        "accordion",
+        "floater"
+      ]
+    }
+  ]
+}

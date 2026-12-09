@@ -1,0 +1,28 @@
+/* add global styles that can be loaded post LCP here */
+
+/* reCAPTCHA badge (any form with a captcha: register, dealer and Reserve forms): collapsed to
+   its logo until the logo is tapped, and closed again by a tap anywhere else
+   (scripts/utils/web-api.js). Without this, Android leaves it open over the page after a tap.
+   The extra specificity and !important outrank Google's own hover expansion. */
+.grecaptcha-badge {
+  z-index: 9999 !important;
+}
+
+body .grecaptcha-badge:not(.is-expanded) {
+  right: -186px !important;
+}
+
+body .grecaptcha-badge.is-expanded {
+  right: 0 !important;
+}
+
+/* invisible, over the 70px logo at the badge's left end */
+.grecaptcha-badge .grecaptcha-toggle {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

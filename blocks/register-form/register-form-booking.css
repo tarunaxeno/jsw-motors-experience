@@ -1,0 +1,1601 @@
+/* Register Form "Booking" style, loaded by register-form.js only when the style is used: the
+   dealer's quote request, its details and review steps (register-form-booking.js), in the
+   dealer "Get in touch" look: a light form beside the Find Us card. Desktop follows the prototype's 1280 × 720 frame (1u = 1px there, scaling with the
+   screen); phones follow the dealer mobile design's 375 frame (1u = 1 design px fitted to the
+   screen width, as its --u, never below 0.8px) and its order: the heading, the details, the
+   Find Us card, then Continue; the pop-ups are centred cards there (the phone block at the end). */
+
+.register-form-wrapper:has(> .register-form.booking) {
+  background-color: transparent;
+}
+
+.register-form.booking {
+  --rfb-u: clamp(0.8px, min(100vw / 375, 100svh / 640), 1.6px);
+  --rfb-ink: var(--color-black);
+  --rfb-key: var(--rfb-ink); /* filled and outlined buttons */
+  --rfb-field: #f2f2f2;
+  --rfb-muted: var(--color-gray-60); /* #666: AA on white and on the fields */
+  --rfb-quiet: var(--color-gray-50); /* #808080: large text only */
+  --rfb-line: var(--color-gray-10);
+  --rfb-err: #d92626;
+  --rfb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* the base form's dark-theme colours, on light */
+  --rf-field-bg: var(--rfb-field);
+  --rf-muted: var(--rfb-muted);
+  --rf-placeholder: var(--rfb-muted);
+  --rf-notice: var(--rfb-muted);
+  --rf-notice-mobile: var(--rfb-muted);
+  --rf-consent-text: var(--rfb-muted);
+  --rf-error: var(--rfb-err);
+  --rf-error-bg: var(--color-white);
+  --rf-error-border: var(--rfb-err);
+  --rf-change-number-text: var(--rfb-ink);
+
+  color: var(--rfb-ink);
+  background-color: transparent;
+
+  @media (width >= 900px) {
+    --rfb-u: max(0.75px, min(100vw / 1280, 100svh / 720));
+
+    /* the form on the left, the Find Us card on the right: the frame's 1091u of columns split
+       50 / 50 (545.5u each) with the 60u gap between */
+    --rfb-cols: calc(1091 * var(--rfb-u));
+
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: calc(60 * var(--rfb-u));
+  }
+
+  /* --- the Find Us card's box (its content: the Find Us card rules below) --- */
+  .media {
+    flex: 0 1000 calc(200 * var(--rfb-u));
+    min-height: calc(120 * var(--rfb-u));
+    margin: calc(20 * var(--rfb-u)) calc(20 * var(--rfb-u)) 0;
+    border-radius: calc(20 * var(--rfb-u));
+    background-color: #f3f3f3;
+
+    @media (width >= 900px) {
+      flex: 0 0 calc(var(--rfb-cols) * 0.5);
+      height: calc(590 * var(--rfb-u));
+      margin: 0;
+      border-radius: calc(20 * var(--rfb-u));
+    }
+  }
+
+  /* --- the form column --- */
+  .content {
+    display: flex;
+    flex-direction: column;
+    padding: calc(20 * var(--rfb-u)) calc(20 * var(--rfb-u)) calc(24 * var(--rfb-u));
+
+    @media (width >= 900px) {
+      /* the 50% column, with room around it so the scroll box doesn't clip the focus rings;
+         the form runs 1u lower than the Find Us card, as in the frame */
+      flex: 0 0 calc(var(--rfb-cols) * 0.5 + 64px);
+      height: calc(591 * var(--rfb-u) + 8px);
+      margin: -4px -32px calc(-4px - var(--rfb-u));
+      padding: 4px 32px;
+      align-items: stretch;
+      justify-content: flex-start;
+
+      .heading,
+      .intro,
+      .form,
+      .notice,
+      .back {
+        width: auto;
+      }
+
+      /* the heading stays; longer details scroll inside the column, not the section */
+      overflow: hidden;
+
+      .form,
+      .fields[data-screen='fields'] {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      /* the details scroll in their own box; Continue stays below it, outside the scroll */
+      .booking-scroll {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+
+        /* the 4px around keeps the fields' focus rings inside the scroll box */
+        margin: -4px;
+        padding: 4px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+    }
+  }
+
+  /* the display font's caps (New Science Extended from Typekit) sit 0.12em lower in their line
+     box than in the design's font files: the heading and the pop-up titles are drawn that much
+     higher, so their letters land where the design has them (their boxes don't move) */
+  .heading,
+  .booking-modal-title {
+    translate: 0 -0.12em;
+  }
+
+  /* two lines: the authored text in ink, the dealer's name under it in grey
+     (register-form-booking.js); without a name found, the first line in ink */
+  .heading {
+    margin: 0 0 calc(16 * var(--rfb-u));
+    color: var(--rfb-quiet);
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(24 * var(--rfb-u));
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+
+    &:not(.has-dealer)::first-line {
+      color: var(--rfb-ink);
+    }
+
+    &.has-dealer {
+      color: var(--rfb-ink);
+    }
+
+    .heading-dealer {
+      display: block;
+      color: var(--rfb-quiet);
+    }
+
+    @media (width >= 900px) {
+      margin-bottom: calc(15.6 * var(--rfb-u));
+      font-size: calc(32 * var(--rfb-u));
+    }
+  }
+
+  .intro {
+    margin: 0 0 calc(16 * var(--rfb-u));
+    color: var(--rfb-muted);
+    font-size: calc(14 * var(--rfb-u));
+    line-height: 1.45;
+  }
+
+  .form {
+    flex: 1 0 auto;
+  }
+
+  /* --- steps --- */
+  .booking-step:not([hidden]),
+  .fields:not([hidden]) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .booking-step-title {
+    margin: calc(7 * var(--rfb-u)) 0 0;
+    padding-bottom: calc(7 * var(--rfb-u));
+    color: var(--rfb-ink);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(20 * var(--rfb-u));
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .field {
+    gap: 0;
+  }
+
+  .error {
+    margin: calc(6 * var(--rfb-u)) 0 0;
+    color: var(--rfb-err);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-regular);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.2;
+  }
+
+  /* --- the buttons at the foot of each step --- */
+  .booking-actions {
+    display: flex;
+    gap: calc(8 * var(--rfb-u));
+    margin-top: auto;
+    padding-top: calc(16 * var(--rfb-u));
+  }
+
+  /* filled: black; the hover is the letter glitch (scripts/utils/glitch.js), not a colour */
+  .submit,
+  .back-home {
+    border: 0;
+    background: var(--rfb-key);
+    color: var(--color-white);
+
+    &:hover:not(:disabled) {
+      background: var(--rfb-key);
+      transform: none;
+    }
+
+    &:disabled {
+      background: var(--rfb-key);
+      color: var(--color-white);
+      opacity: 0.4;
+    }
+  }
+
+  /* outlined; no hover fill (the design's outlined buttons keep a clear background) */
+  .booking-back,
+  .booking-back.change {
+    border: 1px solid var(--rfb-key);
+    background: transparent;
+    color: var(--rfb-key);
+  }
+
+  .booking-actions .submit,
+  .booking-back,
+  .otp .submit,
+  .back-home {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    height: calc(48 * var(--rfb-u));
+    margin: 0;
+    padding: 0 calc(24 * var(--rfb-u));
+    border-radius: calc(8 * var(--rfb-u));
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-regular);
+    font-size: calc(12 * var(--rfb-u));
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s;
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  .booking-actions .submit,
+  .booking-actions .booking-back {
+    flex: 1 1 0;
+  }
+
+  /* --- step 1: details --- */
+  .row {
+    gap: calc(8 * var(--rfb-u));
+  }
+
+  .fields > .row,
+  .fields > .field,
+  .booking-scroll > .row,
+  .booking-scroll > .field {
+    margin-top: calc(12 * var(--rfb-u));
+  }
+
+  .input {
+    height: calc(48 * var(--rfb-u));
+    padding: 0 calc(16 * var(--rfb-u));
+    border: 0;
+    border-radius: calc(8 * var(--rfb-u));
+    background: var(--rfb-field);
+    color: var(--rfb-ink);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+
+    /* 16px on phones keeps iOS Safari from zooming in on focus */
+    font-size: max(16px, calc(12 * var(--rfb-u)));
+    transition: box-shadow 0.2s, background 0.2s;
+
+    &::placeholder {
+      color: var(--rfb-muted);
+    }
+
+    &:focus {
+      outline: none;
+      background: var(--color-white);
+      box-shadow: inset 0 0 0 1px var(--rfb-ink);
+    }
+
+    &:autofill {
+      -webkit-text-fill-color: var(--rfb-ink);
+      caret-color: var(--rfb-ink);
+      box-shadow: inset 0 0 0 1000px var(--rfb-field);
+    }
+
+    /* stylelint-disable-next-line property-no-vendor-prefix, selector-no-vendor-prefix */
+    &:-webkit-autofill {
+      -webkit-text-fill-color: var(--rfb-ink);
+      caret-color: var(--rfb-ink);
+      box-shadow: inset 0 0 0 1000px var(--rfb-field);
+    }
+
+    @media (width >= 900px) {
+      height: calc(48 * var(--rfb-u));
+      padding: 0 calc(16 * var(--rfb-u));
+      font-size: calc(12 * var(--rfb-u));
+    }
+  }
+
+  /* the static +91 */
+  .input.code {
+    flex: 0 0 calc(48 * var(--rfb-u));
+    justify-content: center;
+    padding: 0;
+    color: var(--rfb-muted);
+    text-align: center;
+
+    @media (width >= 900px) {
+      flex: 0 0 calc(48 * var(--rfb-u));
+    }
+  }
+
+  /* placeholders only, no floating label (each field keeps its visually hidden label) */
+  .float {
+    display: none;
+  }
+
+  .field.is-filled,
+  .field:focus-within {
+    .input:not(.code) {
+      padding-top: 0;
+    }
+
+    .input::placeholder {
+      color: var(--rfb-muted);
+    }
+  }
+
+  .field.has-error .input:not(.code) {
+    border-color: transparent;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--rfb-err);
+  }
+
+  .field:has(.input:autofill) .input:not(.code) {
+    padding-top: 0;
+  }
+
+  /* stylelint-disable-next-line selector-no-vendor-prefix */
+  .field:has(.input:-webkit-autofill) .input:not(.code) {
+    padding-top: 0;
+  }
+
+  .field:has(.consent) {
+    margin-top: calc(41 * var(--rfb-u));
+
+    @media (width >= 900px) {
+      margin-top: calc(41 * var(--rfb-u));
+    }
+  }
+
+  /* error lines take the room above the consent, so the buttons stay in view */
+  .fields:has(.has-error) .field:has(.consent) {
+    margin-top: calc(16 * var(--rfb-u));
+  }
+
+  .consent {
+    gap: calc(8 * var(--rfb-u));
+    align-items: flex-start;
+    color: var(--rfb-muted);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.2;
+    letter-spacing: 0;
+    cursor: pointer;
+
+    @media (width >= 900px) {
+      gap: calc(8 * var(--rfb-u));
+      color: var(--rfb-muted);
+      font-size: calc(12 * var(--rfb-u));
+      line-height: 1.2;
+    }
+  }
+
+  .consent-check {
+    display: grid;
+    place-items: center;
+    width: calc(16 * var(--rfb-u));
+    height: calc(16 * var(--rfb-u));
+    margin: 0;
+    border: 1px solid var(--rfb-key);
+    border-radius: calc(4 * var(--rfb-u));
+    background: transparent;
+
+    &:checked {
+      border-color: var(--rfb-key);
+      background: var(--rfb-key);
+    }
+
+    &:checked::after {
+      width: calc(6 * var(--rfb-u));
+      height: calc(3 * var(--rfb-u));
+      margin: 0;
+      border: solid var(--color-white);
+      border-width: 0 0 1.5px 1.5px;
+      transform: rotate(-45deg) translate(calc(0.5 * var(--rfb-u)), calc(-0.5 * var(--rfb-u)));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+
+    @media (width >= 900px) {
+      width: calc(16 * var(--rfb-u));
+      height: calc(16 * var(--rfb-u));
+      border: 1px solid var(--rfb-key);
+
+      &:checked::after {
+        width: calc(6 * var(--rfb-u));
+        height: calc(3 * var(--rfb-u));
+      }
+    }
+  }
+
+  .field.has-error .consent-check {
+    border-color: var(--rfb-err);
+  }
+
+  /* the privacy notice, above the buttons of the details and review steps */
+  .notice {
+    margin: calc(12 * var(--rfb-u)) 0 0;
+    color: var(--rfb-muted);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.2;
+    letter-spacing: 0;
+    opacity: 1;
+
+    @media (width >= 900px) {
+      margin-top: calc(12 * var(--rfb-u));
+      color: var(--rfb-muted);
+      opacity: 1;
+      font-size: calc(12 * var(--rfb-u));
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+  }
+
+  .status {
+    margin: calc(8 * var(--rfb-u)) 0 0;
+    color: var(--rfb-muted);
+    font-size: calc(12 * var(--rfb-u));
+
+    &.is-error {
+      color: var(--rfb-err);
+    }
+  }
+
+  /* --- the Request sent pop-up's rows --- */
+  .booking-summary {
+    display: flex;
+    flex-direction: column;
+    margin: calc(10 * var(--rfb-u)) 0 0;
+
+    dt {
+      padding-top: calc(8 * var(--rfb-u));
+      color: var(--rfb-muted);
+      font-size: calc(12 * var(--rfb-u));
+      line-height: 1.2;
+    }
+
+    dd {
+      margin: calc(6 * var(--rfb-u)) 0 0;
+      padding-bottom: calc(8 * var(--rfb-u));
+      border-bottom: 1px solid var(--rfb-line);
+      color: var(--rfb-ink);
+      font-size: calc(14 * var(--rfb-u));
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* --- OTP --- */
+  .back {
+    margin: 0 0 calc(16 * var(--rfb-u));
+    color: var(--rfb-ink);
+    font-size: calc(12 * var(--rfb-u));
+    letter-spacing: 0.03em;
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+
+    @media (width >= 900px) {
+      margin-bottom: calc(16 * var(--rfb-u));
+    }
+  }
+
+  .otp-head {
+    gap: calc(8 * var(--rfb-u));
+    margin: calc(7 * var(--rfb-u)) 0 calc(28 * var(--rfb-u));
+    color: var(--rfb-muted);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.5;
+    letter-spacing: 0;
+
+    @media (width >= 900px) {
+      gap: calc(8 * var(--rfb-u));
+      font-size: calc(12 * var(--rfb-u));
+      line-height: 1.5;
+    }
+  }
+
+  .otp-number {
+    color: var(--rfb-ink);
+  }
+
+  .change,
+  .resend-link {
+    color: var(--rfb-ink);
+    font-family: var(--font-family-base);
+    font-size: calc(12 * var(--rfb-u));
+    letter-spacing: 0;
+    text-transform: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+
+    @media (width >= 900px) {
+      font-size: calc(12 * var(--rfb-u));
+    }
+  }
+
+  .otp-boxes {
+    gap: calc(12 * var(--rfb-u));
+  }
+
+  .otp-box {
+    max-width: calc(64 * var(--rfb-u));
+    height: calc(64 * var(--rfb-u));
+    border: 1px solid #e1e1e1;
+    border-radius: calc(8 * var(--rfb-u));
+    background: #f4f4f4;
+    color: var(--rfb-ink);
+    caret-color: var(--rfb-ink);
+    font-size: max(16px, calc(24 * var(--rfb-u)));
+    transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+      color: transparent;
+    }
+
+    &:focus {
+      border-color: var(--rfb-ink);
+      background: var(--color-white);
+      box-shadow: 0 0 0 1px var(--rfb-ink);
+    }
+
+    &.is-error {
+      border-color: var(--rfb-err);
+      background: var(--color-white);
+      color: var(--rfb-err);
+    }
+
+    @media (width >= 900px) {
+      font-size: calc(24 * var(--rfb-u));
+    }
+  }
+
+  .otp-error,
+  .resend {
+    min-height: calc(16 * var(--rfb-u));
+    margin: calc(14 * var(--rfb-u)) 0 0;
+    font-size: calc(12 * var(--rfb-u));
+    line-height: calc(16 * var(--rfb-u));
+    text-align: center;
+
+    @media (width >= 900px) {
+      font-size: calc(12 * var(--rfb-u));
+    }
+  }
+
+  .resend {
+    color: var(--rfb-muted);
+  }
+
+  .otp:has(.otp-error:not([hidden])) .resend {
+    color: var(--rfb-err);
+
+    @media (width >= 900px) {
+      margin-top: calc(14 * var(--rfb-u));
+    }
+  }
+
+  /* --- the pop-ups (OTP, Request sent): <dialog>s over the details, as the dealer design's
+     cards (520u wide, 40u padding, 24u corners) on a dimmed, slightly blurred page --- */
+
+  /* the details stay in view behind a pop-up; the base form's Back (OTP to details) gives way
+     to the pop-up's Change number and close button */
+  &:is(.is-otp, .is-success) .fields[data-screen='fields'] {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  &:is(.is-otp, .is-success) .back {
+    display: none;
+  }
+
+  /* the base form hides these on its OTP and success screens; here they stay behind the pop-up */
+  &:is(.is-otp, .is-success) :is(.heading, .intro, .notice) {
+    display: block;
+  }
+
+  .booking-modal {
+    box-sizing: border-box;
+    width: min(calc(520 * var(--rfb-u)), calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: calc(40 * var(--rfb-u));
+    overflow: auto;
+    scrollbar-width: none; /* still scrolls, no bar */
+    border: 0;
+    border-radius: calc(24 * var(--rfb-u));
+    background: var(--color-white);
+    color: var(--rfb-ink);
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s, transform 0.5s var(--rfb-ease), overlay 0.35s allow-discrete, display 0.35s allow-discrete;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &::backdrop {
+      background: rgb(0 0 0 / 32%);
+      backdrop-filter: blur(2px);
+      transition: opacity 0.35s, overlay 0.35s allow-discrete, display 0.35s allow-discrete;
+    }
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(calc(24 * var(--rfb-u))) scale(0.98);
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+
+    @media (width < 600px) {
+      padding: 28px 20px;
+    }
+
+    > .otp:not([hidden]),
+    > .success:not([hidden]) {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .booking-actions {
+      gap: calc(10 * var(--rfb-u));
+      margin-top: calc(28 * var(--rfb-u));
+      padding-top: 0;
+    }
+
+    .booking-actions .submit,
+    .booking-actions .booking-back {
+      width: auto;
+      height: calc(44 * var(--rfb-u));
+      margin: 0;
+      text-decoration: none;
+    }
+
+  }
+
+  .booking-modal-title {
+    margin: 0;
+    padding-right: calc(32 * var(--rfb-u));
+    color: var(--rfb-ink);
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(24 * var(--rfb-u));
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .booking-modal-close {
+    position: absolute;
+    top: calc(16 * var(--rfb-u));
+    right: calc(16 * var(--rfb-u));
+    display: grid;
+    place-items: center;
+    width: calc(32 * var(--rfb-u));
+    height: calc(32 * var(--rfb-u));
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    svg {
+      width: calc(12 * var(--rfb-u));
+      height: calc(12 * var(--rfb-u));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: #f2f2f2;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  /* OTP: the "code sent on …" line under the title, one line of text with the number in it as
+     the design has it; the boxes centred */
+  .booking-modal .otp-head {
+    display: block;
+    margin: calc(14 * var(--rfb-u)) 0 0;
+  }
+
+  .booking-modal .otp-number {
+    color: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
+  .booking-modal .otp-head .change {
+    display: none;
+  }
+
+  .booking-modal .otp-actions .change,
+  .booking-modal .booking-actions .change {
+    display: inline-flex;
+    font-size: calc(12 * var(--rfb-u));
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .booking-modal .otp-boxes {
+    justify-content: center;
+    margin: calc(28 * var(--rfb-u)) auto 0;
+  }
+
+  /* Request sent */
+  .booking-modal-sub {
+    margin: calc(14 * var(--rfb-u)) 0 0;
+    color: var(--rfb-muted);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .booking-sent-rows {
+    margin-top: calc(20 * var(--rfb-u));
+  }
+
+  .booking-sent-status {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--rfb-u));
+    margin: calc(22 * var(--rfb-u)) 0 0;
+    color: var(--rfb-ink);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1.3;
+
+    /* the waiting ring */
+    &::before {
+      content: '';
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      width: calc(9 * var(--rfb-u));
+      height: calc(9 * var(--rfb-u));
+      border: 1.5px solid var(--rfb-key);
+      border-radius: 50%;
+    }
+  }
+
+  /* --- phones: the dealer mobile design (#touch, its details step #s-det). Positions are the
+     design's, its text boxes trimmed to the caps: New Science's caps sit (lh − 1) / 2 + 0.22em
+     below its line box and its baseline (lh − 1) / 2 + 0.06em above the box's foot, so a gap
+     between two texts there is the design's minus those two --- */
+  @media (width < 900px) {
+    --rfb-ink: #121212;
+    --rfb-key: #0a0a0a;
+
+    /* the 343u column, centred once the frame stops growing */
+    --rfb-gutter: max(calc(16 * var(--rfb-u)), (100vw - 343 * var(--rfb-u)) / 2);
+
+    /* heading at the top, Continue at the foot, the map card taking the room between; if the
+       details outgrow the screen the map goes first, then the column scrolls */
+    .content {
+      flex: 1 1 auto;
+      min-height: 0;
+
+      /* the heading's box at 77.6 (its caps at 84, under the floating header) */
+      padding: calc(77.6 * var(--rfb-u)) var(--rfb-gutter) 0;
+    }
+
+    .heading {
+      margin-bottom: 0;
+      letter-spacing: 0;
+    }
+
+    .form,
+    .fields:not([hidden]),
+    &:is(.is-otp, .is-success) .fields[data-screen='fields'] {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* "Tell us about you": its caps at 149, where the design's tabs start (ours has none) */
+    .booking-step-title {
+      margin: calc(11.4 * var(--rfb-u)) 0 0;
+      padding-bottom: 0;
+      font-weight: var(--font-weight-regular);
+      font-size: calc(20 * var(--rfb-u));
+      line-height: 1.3;
+    }
+
+    /* the fields 20 below its baseline, 12 apart */
+    .booking-step-title + :is(.row, .field) {
+      margin-top: calc(15.6 * var(--rfb-u));
+    }
+
+    .input {
+      font-weight: var(--font-weight-regular);
+
+      /* 14u, never below 16px: iOS Safari zooms in on focus below that */
+      font-size: max(16px, calc(14 * var(--rfb-u)));
+    }
+
+    .input.code {
+      flex: 0 0 calc(64 * var(--rfb-u));
+      justify-content: flex-start;
+      padding: 0 0 0 calc(16 * var(--rfb-u));
+      color: var(--rfb-ink);
+      text-align: left;
+    }
+
+    .field:has(.consent) {
+      margin-top: calc(24 * var(--rfb-u));
+    }
+
+    .consent {
+      font-weight: var(--font-weight-regular);
+      line-height: 1.4;
+    }
+
+    /* the DPDP notice: the design's fine print, 18 under the consent */
+    .notice {
+      margin-top: calc(18 * var(--rfb-u));
+      font-weight: var(--font-weight-regular);
+      font-size: calc(11 * var(--rfb-u));
+      line-height: 1.45;
+    }
+
+    /* the details' scroll box is a desktop thing: on phones its contents flow as before */
+    .booking-scroll {
+      display: contents;
+    }
+
+    /* the Find Us card, moved here by register-form-booking.js: under Continue, last */
+    .media {
+      order: 3;
+      margin: 0 0 calc(24 * var(--rfb-u));
+      border-radius: calc(20 * var(--rfb-u));
+      background-color: #eee;
+    }
+
+    /* Continue: 48 tall, 20 above the foot of the screen (and the home bar), held there while
+       the details scroll under it, then resting above the Find Us card; the status line goes
+       above it */
+    .fields > .booking-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      order: 2;
+      padding: calc(21 * var(--rfb-u)) 0 calc(20 * var(--rfb-u) + env(safe-area-inset-bottom, 0px));
+      background: var(--section-bg, #fcfdfc);
+    }
+
+    .fields > .status {
+      order: 1;
+    }
+
+    .booking-actions .submit,
+    .booking-back,
+    .otp .submit,
+    .back-home {
+      letter-spacing: 0.02em;
+    }
+
+    /* the pop-ups: the design's 343 card (24 padding and corners), centred on the screen as
+       its .sheet is, rising a little into place */
+    .booking-modal {
+      width: min(calc(343 * var(--rfb-u)), calc(100vw - 32px));
+      max-height: calc(100dvh - 32px);
+      margin: auto;
+      padding: calc(24 * var(--rfb-u));
+      border-radius: calc(24 * var(--rfb-u));
+
+      /* the phone design dims the page without blurring it */
+      &::backdrop {
+        backdrop-filter: none;
+      }
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(calc(24 * var(--rfb-u))) scale(0.98);
+      }
+
+      .booking-actions {
+        gap: calc(8 * var(--rfb-u));
+        margin-top: calc(20 * var(--rfb-u));
+      }
+
+      .booking-actions .submit,
+      .booking-actions .booking-back {
+        height: calc(48 * var(--rfb-u));
+      }
+
+      /* Request sent: the design's one full-width button; ours are two (the authored link,
+         then Done), one under the other so a long link text still fits */
+      .success .booking-actions {
+        flex-direction: column;
+      }
+
+      .success .booking-actions :is(.submit, .booking-back) {
+        flex: 0 0 auto;
+        align-self: stretch;
+        width: 100%;
+      }
+    }
+
+    .booking-modal-title {
+      font-size: calc(24 * var(--rfb-u));
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .success .booking-modal-title {
+      font-size: calc(20 * var(--rfb-u));
+      line-height: 1.15;
+    }
+
+    .booking-modal .otp-head,
+    .booking-modal-sub {
+      margin-top: calc(16 * var(--rfb-u));
+      font-weight: var(--font-weight-regular);
+      line-height: 1.35;
+    }
+
+    /* six boxes (the design has four) share its 295 row, 60 tall */
+    .booking-modal .otp-boxes {
+      gap: calc(8 * var(--rfb-u));
+      margin: calc(20 * var(--rfb-u)) 0 0;
+    }
+
+    .otp-box {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: calc(60 * var(--rfb-u));
+      height: calc(60 * var(--rfb-u));
+      border-color: transparent;
+      background: var(--rfb-field);
+
+      &:focus {
+        border-color: var(--rfb-key);
+        background: var(--color-white);
+        box-shadow: none;
+      }
+    }
+
+    .otp-error,
+    .resend {
+      margin-top: calc(14 * var(--rfb-u));
+      line-height: calc(16 * var(--rfb-u));
+      text-align: left;
+    }
+
+    /* Request sent: each row 14 under its value, ruled */
+    .booking-sent-rows {
+      margin-top: calc(14 * var(--rfb-u));
+    }
+
+    .booking-summary {
+      margin-bottom: 0;
+
+      dt {
+        padding-top: 0;
+        line-height: normal;
+      }
+
+      dd {
+        margin: calc(6 * var(--rfb-u)) 0 calc(14 * var(--rfb-u));
+        padding-bottom: calc(14 * var(--rfb-u));
+        border-bottom-color: rgb(18 18 18 / 10%);
+        line-height: 1.3;
+      }
+    }
+
+    /* the waiting ring holds a pulsing dot, 1.5px inside its 1px border */
+    .booking-sent-status {
+      position: relative;
+      margin-top: 0;
+
+      &::before {
+        border-width: 1px;
+      }
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 2.5px;
+        box-sizing: border-box;
+        width: calc(9 * var(--rfb-u) - 5px);
+        height: calc(9 * var(--rfb-u) - 5px);
+        border-radius: 50%;
+        background: var(--rfb-key);
+        translate: 0 -50%;
+        animation: register-form-booking-pulse 1.6s ease-in-out infinite;
+      }
+    }
+
+    /* no close button on the phone pop-up: Change number (and Esc) take you back */
+    .booking-modal-close {
+      display: none;
+    }
+
+    .booking-actions .submit:disabled {
+      opacity: 0.35;
+    }
+
+    /* pressed buttons dip, as the design's */
+    .booking-actions :is(.submit, .booking-back):active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .booking-actions :is(.submit, .booking-back) {
+      transition: background 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
+    }
+  }
+
+  /* the consents' links (Terms of Use, Privacy Policy, Know More) read as links */
+  .consent-text a {
+    color: var(--rfb-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* the second consent, 10 under the first (last: it outranks the consent's own margins) */
+  .fields .field:has(.consent) + .field:has(.consent) {
+    margin-top: calc(10 * var(--rfb-u));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .booking-sent-status::after {
+      animation: none;
+    }
+
+    .booking-modal,
+    .booking-modal::backdrop {
+      transition: none;
+    }
+  }
+}
+
+/* --- the Find Us card (register-form-booking.js buildWayfind), the right side: holding "Our showroom", a drawing of the location (rings and
+   a crosshair, the pin in an ink badge), the dealer's details, Get directions (the form's black
+   button) and the closing line. Nothing in it is a clipped absolute layer, so the section snap
+   reads it as page content (scripts/section-snap.js). The block's wayfind class is set by
+   register-form-booking.js --- */
+.register-form.booking.wayfind {
+  --wf-rule: rgb(0 0 0 / 10%); /* dividers on the card's grey */
+  --wf-ring: var(--color-gray-10);
+  --wf-cross: var(--color-gray-20);
+  --wf-cy: 50%; /* the drawing's centre, top to bottom: rings, crosshair and pin */
+
+  .media.has-wayfind {
+    display: flex;
+  }
+
+  .has-wayfind > .wayfind {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: calc(24 * var(--rfb-u)) calc(28 * var(--rfb-u));
+    color: var(--rfb-ink);
+    font-family: var(--font-family-base);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  /* the form's label type: 12u medium */
+  .wayfind-head,
+  .wayfind-eyebrow,
+  .wayfind-meta,
+  .wayfind-note {
+    font-size: calc(12 * var(--rfb-u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .wayfind-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(16 * var(--rfb-u));
+  }
+
+  /* "Our showroom", after an ink dot */
+  .wayfind-head > :where(.wayfind-eyebrow) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--rfb-u));
+    color: var(--rfb-ink);
+
+    &::before {
+      content: '';
+      width: calc(6 * var(--rfb-u));
+      height: calc(6 * var(--rfb-u));
+      border-radius: 50%;
+      background: var(--rfb-ink);
+    }
+  }
+
+  /* the drawing: white, rings fading out to the sides, a dashed crosshair through the pin */
+  .wayfind-map {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: calc(120 * var(--rfb-u));
+    margin-top: calc(16 * var(--rfb-u));
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: calc(12 * var(--rfb-u));
+    background: var(--color-white);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    &::before {
+      background: repeating-radial-gradient(
+        circle at 50% var(--wf-cy),
+        transparent 0 calc(34 * var(--rfb-u)),
+        var(--wf-ring) calc(34 * var(--rfb-u)) calc(36 * var(--rfb-u))
+      );
+      mask-image: radial-gradient(circle farthest-side at 50% var(--wf-cy), #000 35%, transparent 100%);
+    }
+
+    &::after {
+      background:
+        repeating-linear-gradient(to bottom, var(--wf-cross) 0 calc(4 * var(--rfb-u)), transparent 0 calc(8 * var(--rfb-u)))
+        50% 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(to right, var(--wf-cross) 0 calc(4 * var(--rfb-u)), transparent 0 calc(8 * var(--rfb-u)))
+        0 var(--wf-cy) / 100% 1px no-repeat;
+    }
+  }
+
+  /* the coordinates in the top corners */
+  .wayfind-lat,
+  .wayfind-long {
+    position: absolute;
+    z-index: 1;
+    top: calc(14 * var(--rfb-u));
+    color: var(--rfb-muted);
+    font-size: calc(11 * var(--rfb-u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .wayfind-lat {
+    left: calc(16 * var(--rfb-u));
+  }
+
+  .wayfind-long {
+    right: calc(16 * var(--rfb-u));
+  }
+
+  /* the pin: white on an ink badge, in a soft halo that pulses out */
+  .wayfind-pin {
+    position: absolute;
+    top: var(--wf-cy);
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: calc(48 * var(--rfb-u));
+    height: calc(48 * var(--rfb-u));
+    border-radius: 50%;
+    background: var(--rfb-ink);
+    color: var(--color-white);
+    box-shadow:
+      0 0 0 calc(10 * var(--rfb-u)) rgb(0 0 0 / 8%),
+      0 0 0 calc(22 * var(--rfb-u)) rgb(0 0 0 / 4%);
+    translate: -50% -50%;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: 50%;
+      background: rgb(0 0 0 / 10%);
+      animation: register-form-booking-ping 2.2s ease-out infinite;
+    }
+
+    svg {
+      flex: 0 0 auto;
+      display: block;
+      width: calc(22 * var(--rfb-u));
+      height: calc(22 * var(--rfb-u));
+    }
+  }
+
+  /* the region, on a white pill near the foot of the drawing */
+  .wayfind-region {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(14 * var(--rfb-u));
+    left: 50%;
+    padding: calc(5 * var(--rfb-u)) calc(12 * var(--rfb-u));
+    border-radius: calc(999 * var(--rfb-u));
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--wf-rule);
+    color: var(--rfb-ink);
+    font-size: calc(12 * var(--rfb-u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  /* --- the details --- */
+  .wayfind-details {
+    display: flex;
+    flex-direction: column;
+    margin-top: calc(24 * var(--rfb-u));
+  }
+
+  .wayfind-find {
+    color: var(--rfb-muted);
+  }
+
+  /* the dealer's name in the heading's display caps, drawn 0.12em higher as the heading is */
+  .wayfind-name {
+    margin: calc(10 * var(--rfb-u)) 0 0;
+    color: var(--rfb-ink);
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-medium);
+    font-size: calc(28 * var(--rfb-u));
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    translate: 0 -0.12em;
+  }
+
+  /* the intro's type */
+  .wayfind-address {
+    margin-top: calc(12 * var(--rfb-u));
+    color: var(--rfb-muted);
+    font-size: calc(14 * var(--rfb-u));
+    line-height: 1.45;
+  }
+
+  /* the city, the PIN under it */
+  .wayfind-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(6 * var(--rfb-u));
+    margin-top: calc(16 * var(--rfb-u));
+    padding-top: calc(14 * var(--rfb-u));
+    border-top: 1px solid var(--wf-rule);
+  }
+
+  /* desktop: the city and PIN on the left of Get directions, in one row under the rule (the
+     rule moves onto the address, so it still runs the card's width) */
+  @media (width >= 900px) {
+    .wayfind-details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: calc(16 * var(--rfb-u));
+      align-items: center;
+
+      > * {
+        grid-column: 1 / -1;
+      }
+
+      > .wayfind-address {
+        padding-bottom: calc(16 * var(--rfb-u));
+        border-bottom: 1px solid var(--wf-rule);
+      }
+
+      > .wayfind-meta {
+        grid-column: 1;
+        margin-top: calc(14 * var(--rfb-u));
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      > .wayfind-directions {
+        grid-column: 2;
+        align-self: center;
+        margin-top: calc(14 * var(--rfb-u));
+      }
+    }
+  }
+
+  .wayfind-city {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--rfb-u));
+    color: var(--rfb-ink);
+
+    svg {
+      flex: 0 0 auto;
+      display: block;
+      width: calc(14 * var(--rfb-u));
+      height: calc(14 * var(--rfb-u));
+    }
+  }
+
+  .wayfind-postcode {
+    color: var(--rfb-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* under the city's name, past its pin icon (14u + the 6u gap) */
+  .wayfind-city + .wayfind-postcode {
+    padding-left: calc(20 * var(--rfb-u));
+  }
+
+  /* Get directions: the form's black button (48u, 8u corners, 12u caps), the route icon at
+     the left, the arrow at the right; the hover is the letter glitch, as Continue's */
+  .wayfind-directions {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--rfb-u));
+    box-sizing: border-box;
+    height: calc(48 * var(--rfb-u));
+    margin-top: calc(16 * var(--rfb-u));
+    padding: 0 calc(18 * var(--rfb-u));
+    border: 0;
+    border-radius: calc(8 * var(--rfb-u));
+    background: var(--rfb-key);
+    color: var(--color-white);
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-regular);
+    font-size: calc(12 * var(--rfb-u));
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+
+    svg {
+      flex: 0 0 auto;
+      display: block;
+      width: calc(16 * var(--rfb-u));
+      height: calc(16 * var(--rfb-u));
+      transition: transform 0.25s var(--rfb-ease);
+    }
+
+    /* desktop: at the card's right edge, a little wider than the hero CTA (224u against its
+       192u), growing only if the label needs more */
+    @media (width >= 900px) {
+      align-self: flex-end;
+      gap: calc(8 * var(--rfb-u));
+      padding: 0 calc(16 * var(--rfb-u));
+      width: max-content;
+      min-width: calc(224 * var(--rfb-u));
+    }
+
+    /* no colour change on hover: the label's letter glitch is the hover (scripts/utils/glitch.js) */
+    &:hover {
+      background: var(--rfb-key);
+      color: var(--color-white);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--rfb-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  .wayfind-directions-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+  }
+
+  /* the closing line along the card's foot, at its right end with the arrow, 8px under Get
+     directions (p.: it outranks the card's p { margin: 0 }) */
+  .wayfind p.wayfind-note {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(12 * var(--rfb-u));
+    margin-top: 8px;
+    color: var(--rfb-muted);
+
+    svg {
+      flex: 0 0 auto;
+      display: block;
+      width: calc(14 * var(--rfb-u));
+      height: calc(14 * var(--rfb-u));
+      color: var(--rfb-ink);
+    }
+  }
+
+  /* phones: under the details, above Continue, at its own height (the column scrolls past it,
+     then the page carries on); a shorter drawing and tighter spacing */
+  @media (width < 900px) {
+    .media.has-wayfind {
+      flex: 0 0 auto;
+      min-height: 0;
+      max-height: none;
+      visibility: visible;
+    }
+
+    .has-wayfind > .wayfind {
+      padding: calc(16 * var(--rfb-u));
+    }
+
+    /* the centre a little higher, clear of the region under it */
+    .wayfind-map {
+      --wf-cy: 42%;
+
+      flex: 0 0 calc(112 * var(--rfb-u));
+      min-height: 0;
+      margin-top: calc(12 * var(--rfb-u));
+    }
+
+    .wayfind-pin {
+      width: calc(40 * var(--rfb-u));
+      height: calc(40 * var(--rfb-u));
+      box-shadow:
+        0 0 0 calc(8 * var(--rfb-u)) rgb(0 0 0 / 8%),
+        0 0 0 calc(14 * var(--rfb-u)) rgb(0 0 0 / 4%);
+
+      svg {
+        width: calc(18 * var(--rfb-u));
+        height: calc(18 * var(--rfb-u));
+      }
+    }
+
+    .wayfind-lat,
+    .wayfind-long {
+      top: calc(10 * var(--rfb-u));
+    }
+
+    .wayfind-lat {
+      left: calc(12 * var(--rfb-u));
+    }
+
+    .wayfind-long {
+      right: calc(12 * var(--rfb-u));
+    }
+
+    .wayfind-region {
+      bottom: calc(10 * var(--rfb-u));
+      padding: calc(4 * var(--rfb-u)) calc(10 * var(--rfb-u));
+    }
+
+    .wayfind-details {
+      margin-top: calc(16 * var(--rfb-u));
+    }
+
+    .wayfind-name {
+      margin-top: calc(6 * var(--rfb-u));
+      font-size: calc(20 * var(--rfb-u));
+    }
+
+    .wayfind-address {
+      margin-top: calc(8 * var(--rfb-u));
+      font-size: calc(13 * var(--rfb-u));
+      line-height: 1.4;
+    }
+
+    .wayfind-meta {
+      margin-top: calc(12 * var(--rfb-u));
+      padding-top: calc(12 * var(--rfb-u));
+    }
+
+    .wayfind-directions {
+      margin-top: calc(14 * var(--rfb-u));
+      letter-spacing: 0.02em;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wayfind-pin::before {
+      animation: none;
+    }
+
+    .wayfind-directions svg {
+      transition: none;
+    }
+  }
+}
+
+@keyframes register-form-booking-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes register-form-booking-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* desktop, in a No Snap section (register-form.js takes the dealer form's section out of the
+   snap on every screen): the form column grows with its content and the page scrolls, not a box
+   inside it, as on phones; Universal Editor keeps the fixed column */
+@media (width >= 900px) {
+  /* at least a screen tall, its content starting below the fixed header (nothing under it to
+     push down) and centred in the room left */
+  main > .section.no-snap .register-form.booking:not([data-aue-resource]) {
+    box-sizing: border-box;
+    height: auto;
+    min-height: 100svh;
+    padding-block: calc(var(--nav-offset) + 16px) 32px;
+  }
+
+  main > .section.no-snap .register-form.booking:not([data-aue-resource]) .content {
+    height: auto;
+    overflow: visible;
+
+    .booking-scroll {
+      flex: none;
+      overflow: visible;
+    }
+  }
+}

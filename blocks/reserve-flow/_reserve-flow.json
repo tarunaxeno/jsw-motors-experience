@@ -1,0 +1,222 @@
+{
+  "definitions": [
+    {
+      "title": "Reserve Flow",
+      "id": "reserve-flow",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Reserve Flow",
+              "model": "reserve-flow",
+              "filter": "reserve-flow"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Reserve Content",
+      "id": "reserve-flow-content",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Reserve Content",
+              "model": "reserve-flow-content"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Reserve Option",
+      "id": "reserve-flow-option",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Reserve Option",
+              "model": "reserve-flow-option"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "reserve-flow",
+      "fields": [
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Car Image",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "priceLabel",
+          "label": "Price Label",
+          "value": "Reservation amount"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "price",
+          "label": "Price",
+          "value": "₹10,000"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "priceNote",
+          "label": "Price Note"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "modelLine",
+          "label": "Model Line",
+          "description": "The model name exactly as in the product master, e.g. COMBAT. Sent with the reservation; shoppers do not see it."
+        }
+      ]
+    },
+    {
+      "id": "reserve-flow-content",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "key",
+          "label": "Content For",
+          "value": "details",
+          "options": [
+            {
+              "name": "Step 1 – heading and intro",
+              "value": "details"
+            },
+            {
+              "name": "Step 1 – consents (privacy, then marketing after Enter)",
+              "value": "consent"
+            },
+            {
+              "name": "Data-protection notice",
+              "value": "legal"
+            },
+            {
+              "name": "Step 2 – heading and variant label",
+              "value": "configure"
+            },
+            {
+              "name": "Price label on mobile",
+              "value": "price-mobile"
+            }
+          ]
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Text"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "contentImage",
+          "label": "Image",
+          "multi": false
+        }
+      ]
+    },
+    {
+      "id": "reserve-flow-option",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "type",
+          "label": "Option Type",
+          "value": "exterior",
+          "options": [
+            {
+              "name": "Variant",
+              "value": "variant"
+            },
+            {
+              "name": "Exterior Colour",
+              "value": "exterior"
+            },
+            {
+              "name": "Interior Colour",
+              "value": "interior"
+            }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "optionName",
+          "label": "Name"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "swatch",
+          "label": "Swatch Colour(s) (one or two hex values)",
+          "description": "Hex values without the #, separated by a space, e.g. 343B57 B9B5B2 (with a # two colours are lost when the page is published)."
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "optionImage",
+          "label": "Car Image for this Colour",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "code",
+          "label": "Code",
+          "description": "Product-master name sent with the reservation to identify this variant or colour, exactly as the master has it (e.g. JX5, TAWANG WHITE, BLUE-WHITE). Shoppers see the name, not the code. Empty: the name is sent."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "exteriors",
+          "label": "Available with Exterior Colour(s)",
+          "description": "Interior colours only. Exterior colour names or codes this interior is offered with, separated by commas (e.g. Nilgiri Green, Arakan Black). Leave empty to offer it with every exterior colour.",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "interior"
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "variants",
+          "label": "Available with Variant(s)",
+          "description": "Exterior and interior colours only. Variant names or codes this colour is offered with, separated by commas (e.g. JX7, JX5). Empty: every variant."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "reserve-flow",
+      "components": [
+        "reserve-flow-content",
+        "reserve-flow-option"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "definitions": [
+    {
+      "title": "Cards",
+      "id": "cards",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Cards",
+              "model": "cards",
+              "filter": "cards"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Card",
+      "id": "card",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Card",
+              "model": "card"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "cards",
+      "fields": [
+        {
+          "component": "select",
+          "name": "classes",
+          "label": "Style",
+          "description": "Carousel: 6–12 cards. Timeline: 6–10. Pillars: up to 6, JPG/PNG only. Roller: 3–6. Rail and Features: any number; Features opens each card in a pop-up.",
+          "options": [
+            { "name": "Default", "value": "" },
+            { "name": "Carousel", "value": "carousel" },
+            { "name": "Timeline", "value": "timeline" },
+            { "name": "Pillars", "value": "pillars" },
+            { "name": "Roller", "value": "roller" },
+            { "name": "Rail", "value": "rail" },
+            { "name": "Features", "value": "features" },
+            { "name": "Features Classic", "value": "features-classic" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "fields": [
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image",
+          "required": true,
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Image Alt Text",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "name": "text",
+          "value": "",
+          "label": "Text",
+          "description": "Pillars: label, heading, text. Timeline: heading, text, italic location. Roller: heading, text. Features: title, short line, then the pop-up detail.",
+          "valueType": "string"
+        },
+        {
+          "component": "select",
+          "name": "captionColour",
+          "label": "Caption Colour",
+          "description": "Roller only: the colour of the card's heading and text over its photo. Light text on a dark photo, dark text on a light one.",
+          "valueType": "string",
+          "value": "light",
+          "options": [
+            { "name": "Light text", "value": "light" },
+            { "name": "Dark text", "value": "dark" }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "cards",
+      "components": [
+        "card"
+      ]
+    }
+  ]
+}
