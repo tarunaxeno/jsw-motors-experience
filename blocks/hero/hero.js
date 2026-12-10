@@ -298,6 +298,17 @@ const isVideoSwitch = (c) => propOf(c) === 'videoControls'
 // the Hero's Background Image: its 7th field, after Text and Manifesto (older content has fewer)
 const BACKDROP_AT = MEDIA_FIELDS.length + 2;
 
+// Experience Center's See All Events link: by its Universal Editor prop, else the link cell
+// after Enable Video Control (its field comes after it); null when absent
+function readEventsLinkField(cells, switchCell) {
+  const named = cells.find((c) => propOf(c) === 'eventsLink');
+  if (named) return named;
+  const at = cells.indexOf(switchCell);
+  if (at < 0) return null;
+  return cells.slice(at + 1).find((c) => !propOf(c) && c.querySelector('a[href]')
+    && !c.querySelector('h1, h2, h3, h4, h5, h6, img') && !videoHref(c)) || null;
+}
+
 // the Background Image cell, by its Universal Editor prop, else by its place; null when absent
 function readBackdropField(cells) {
   const named = cells.find((c) => propOf(c) === 'backgroundImage');
@@ -1486,16 +1497,20 @@ export default async function decorate(block) {
   // Hero Slide rows, set aside from the hero's own fields
   const slideRows = [...block.children]
     .filter((row) => row.children.length > 1 || row.dataset.aueModel === 'hero-slide');
-  // Universal Editor: block adding slides past MAX_SLIDES
+  const experience = block.classList.contains('experience');
+  // Universal Editor: block adding slides past MAX_SLIDES (Experience Center adds Hero Events)
   if (block.dataset.aueFilter) {
-    block.dataset.aueFilter = slideRows.length >= MAX_SLIDES ? 'hero-full' : 'hero';
+    if (experience) block.dataset.aueFilter = 'hero-experience';
+    else block.dataset.aueFilter = slideRows.length >= MAX_SLIDES ? 'hero-full' : 'hero';
   }
   const rowCells = [...block.querySelectorAll(':scope > div > div')]
     .filter((c) => !slideRows.includes(c.parentElement));
   // Enable Video Control: set aside first, so its "true" is never read as Text or Manifesto
   const switchCell = rowCells.find(isVideoSwitch);
   const videoControlsOn = switchCell?.textContent.trim() === 'true';
-  const ownCells = rowCells.filter((c) => c !== switchCell);
+  // Experience Center's See All Events link, set aside so it's never read as Text
+  const eventsLinkCell = readEventsLinkField(rowCells, switchCell);
+  const ownCells = rowCells.filter((c) => c !== switchCell && c !== eventsLinkCell);
   // the Background Image, set aside from the other fields
   const backdropCell = readBackdropField(ownCells);
   const allCells = ownCells.filter((c) => c !== backdropCell);
@@ -1553,7 +1568,7 @@ export default async function decorate(block) {
   // scroll indicator (none on Teaser, Statement and Dealer, whose card takes its corner)
   const pill = editorial || showcase || carousel || intro || product;
   const statement = block.classList.contains('statement');
-  const noIndicator = teaser || statement || techSlides || dealer;
+  const noIndicator = teaser || statement || techSlides || dealer || experience;
   const scrollIndicator = noIndicator ? null : createScrollIndicator(block, {
     variant: pill ? 'pill' : 'cue',
   });
@@ -1681,6 +1696,27 @@ export default async function decorate(block) {
     });
     const dealerControls = wireVideo(block, bg, sources, { controls: videoControlsOn });
     if (dealerControls) placeControls(block, textCell, dealerControls);
+    return;
+  }
+
+  // Experience Center: load its CSS and JS (the Text is already decorated as the Default hero's)
+  if (experience) {
+    const [, { default: decorateExperience }] = await Promise.all([
+      loadCSS(`${window.hlx.codeBasePath}/blocks/hero/hero-experience.css`),
+      import('./hero-experience.js'),
+    ]);
+    // its items are Hero Events (a Hero Slide left from another style stays for the editor)
+    const isSlide = (row) => row.dataset.aueModel === 'hero-slide';
+    decorateExperience(block, {
+      bg,
+      textCell,
+      eventRows: slideRows.filter((row) => !isSlide(row)),
+      eventsLinkCell,
+      rest: keepUnusedSlides(slideRows.filter(isSlide)),
+      helpers: { moveInstrumentation, optimizedPicture },
+    });
+    const experienceControls = wireVideo(block, bg, sources, { controls: videoControlsOn });
+    if (experienceControls) placeControls(block, textCell, experienceControls);
     return;
   }
 

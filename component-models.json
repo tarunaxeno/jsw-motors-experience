@@ -1452,10 +1452,41 @@
         }
       },
       {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "eventsLink",
+        "label": "See All Events Link",
+        "description": "Experience Center only. The link at the foot of the event list, e.g. the events page.",
+        "condition": {
+          "===": [
+            {
+              "var": "classes"
+            },
+            "experience"
+          ]
+        }
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "eventsLinkText",
+        "label": "See All Events Label",
+        "description": "Experience Center only. Optional. Default: See all events.",
+        "condition": {
+          "===": [
+            {
+              "var": "classes"
+            },
+            "experience"
+          ]
+        },
+        "value": ""
+      },
+      {
         "component": "select",
         "name": "classes",
         "label": "Style",
-        "description": "Carousel and Tech Slides: up to 3 slides. Product: launch hero; the Background Image is the full scene. Dealer: storefront hero with a product card.",
+        "description": "Carousel and Tech Slides: up to 3 slides. Product: launch hero; the Background Image is the full scene. Dealer: storefront hero with a product card. Experience Center: add Hero Events; the first opens as a card a second after load, and clicking it lists them all.",
         "value": "",
         "options": [
           {
@@ -1497,6 +1528,10 @@
           {
             "name": "Dealer",
             "value": "dealer"
+          },
+          {
+            "name": "Experience Center",
+            "value": "experience"
           }
         ]
       },
@@ -1569,6 +1604,69 @@
             "value": "align-right"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "hero-event",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "description": "Shown on the card when this is the first (featured) event.",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "alt",
+        "label": "ALT Text",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "city",
+        "label": "City",
+        "required": true,
+        "valueFormat": "regexp",
+        "validation": {
+          "regExp": "^[A-Za-z]+( [A-Za-z]+)*$",
+          "customErrorMsg": "City can only contain letters and spaces."
+        }
+      },
+      {
+        "component": "date-time",
+        "valueType": "date",
+        "name": "date",
+        "label": "Event Date",
+        "required": true
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Event Time",
+        "description": "Optional. As it should read, e.g. 10:00 AM.",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Event Title",
+        "description": "Recommended character limit: 35 characters.",
+        "required": true,
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "venue",
+        "label": "Event Venue",
+        "value": ""
       }
     ]
   },
