@@ -1746,7 +1746,7 @@ body.combat main > .section.hero-container .hero-wrapper {
     }
 
     /* the Combat PHEV lockup */
-    .content > p:has(> picture) {
+    .content p:has(> picture) {
       margin: 0;
 
       img {
@@ -1927,7 +1927,7 @@ body.combat main > .section.hero-container .hero-wrapper {
       padding: 0 64px 84px;
     }
 
-    .content > h3 {
+    .content h3 {
       margin: 0;
       color: var(--color-white);
       font-family: var(--font-family-display);
@@ -2150,7 +2150,7 @@ body.combat main > .section.hero-container:has(> .hero-wrapper > .hero.carousel.
       overflow: clip;
     }
 
-    .content > p:has(> picture) {
+    .content p:has(> picture) {
       overflow: clip;
     }
 
@@ -2172,7 +2172,7 @@ body.combat main > .section.hero-container:has(> .hero-wrapper > .hero.carousel.
         scale: 1.32;
       }
 
-      .content > p:has(> picture) img {
+      .content p:has(> picture) img {
         translate: 0 115%;
       }
 
@@ -2190,7 +2190,7 @@ body.combat main > .section.hero-container:has(> .hero-wrapper > .hero.carousel.
         animation: hero-combat-settle 2s var(--intro-expo) backwards;
       }
 
-      .content > p:has(> picture) img {
+      .content p:has(> picture) img {
         animation: hero-combat-line 1.1s var(--intro-power4) 1.3s backwards;
       }
 
