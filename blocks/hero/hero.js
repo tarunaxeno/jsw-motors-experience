@@ -508,8 +508,11 @@ function decorateContent(block, textCell, { inlineLinks = false } = {}) {
     .filter((h) => !ctas.some((a) => h.contains(a)))
     .forEach((h) => h.classList.add('heading'));
 
-  // Statement: without an h1, the first heading is styled as one
-  if (block.classList.contains('statement') && !textCell.querySelector('.heading')) {
+  // Statement, or a hero further down the page (the page's h1 is above it): without an h1, the
+  // first heading is styled as one
+  const section = block.closest('main > .section');
+  const lower = !!section && section !== section.parentElement.querySelector(':scope > .section');
+  if ((block.classList.contains('statement') || lower) && !textCell.querySelector('.heading')) {
     textCell.querySelector('h2, h3, h4, h5, h6')?.classList.add('heading');
   }
 
