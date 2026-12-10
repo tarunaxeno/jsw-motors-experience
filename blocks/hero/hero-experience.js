@@ -18,9 +18,11 @@
 // Under reduced motion it opens on 2 with no movement; in Universal Editor it opens on 3, so
 // every Hero Event can be selected.
 
+import { loadCSS } from '../../scripts/aem.js';
 import { inEditor } from '../../scripts/utils/common.js';
 
 const OPEN_DELAY_MS = 1000;
+const AFTER_OPENING_MS = 300;
 const MOVE_MS = 800;
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const LAYOUT_FRAMES = 300;
@@ -207,7 +209,7 @@ function whenShown(block, fn) {
  * @param {object} parts built by hero.js
  */
 export default function decorateExperience(block, {
-  bg, textCell, eventRows, eventsLinkCell, rest, helpers,
+  bg, textCell, firstScreen, eventRows, eventsLinkCell, rest, helpers,
 }) {
   const { moveInstrumentation } = helpers;
 
@@ -232,6 +234,24 @@ export default function decorateExperience(block, {
   const parts = events.length ? buildCard(events, seeAll, helpers) : null;
   const shown = [bg, textCell, parts?.card].filter(Boolean);
   block.replaceChildren(...shown, ...rest);
+
+  // Opening Animation: the photo grows from a small card to full screen (hero-opening.js), the
+  // copy fading in as it lands; the event card opens once it has played
+  const opening = block.classList.contains('opening') && !inEditor();
+  let openingDone = Promise.resolve(false);
+  if (opening) {
+    openingDone = Promise.all([
+      loadCSS(`${window.hlx.codeBasePath}/blocks/hero/hero-opening.css`),
+      import('./hero-opening.js'),
+    ]).then(([, { default: playOpening }]) => new Promise((resolve) => {
+      const copy = textCell
+        ? [...textCell.querySelectorAll(':scope > p:not(.cta-wrapper)')] : [];
+      let played = false;
+      played = playOpening(block, {
+        firstScreen, lines: [], content: textCell, copy, onDone: () => resolve(played),
+      });
+    })).catch(() => false);
+  }
   if (!parts) return;
 
   const {
@@ -281,5 +301,9 @@ export default function decorateExperience(block, {
     if (editing) setExpanded(true);
     return;
   }
-  whenShown(block, () => setTimeout(() => open(true), OPEN_DELAY_MS));
+  // after the opening (once it has played, a beat later) or a second after the hero shows
+  openingDone.then((played) => {
+    if (played) setTimeout(() => open(true), AFTER_OPENING_MS);
+    else whenShown(block, () => setTimeout(() => open(true), OPEN_DELAY_MS));
+  });
 }

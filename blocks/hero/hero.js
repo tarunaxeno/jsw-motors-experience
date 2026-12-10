@@ -1713,6 +1713,7 @@ export default async function decorate(block) {
     decorateExperience(block, {
       bg,
       textCell,
+      firstScreen,
       eventRows: slideRows.filter((row) => !isSlide(row)),
       eventsLinkCell,
       rest: keepUnusedSlides(slideRows.filter(isSlide)),

@@ -52,6 +52,7 @@ main > .section.hero-container .hero-wrapper .hero.experience {
     z-index: 0;
     pointer-events: none;
     background: linear-gradient(to bottom, rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 55%) 100%);
+    transition: opacity 0.6s ease-out;
   }
 
   /* desktop: the photo framed as the design, closer in on the building (its left edge and
@@ -458,6 +459,30 @@ main > .section.hero-container .hero-wrapper .hero.experience {
     }
   }
 
+
+  /* Opening Animation (hero-opening.js): the photo grows from a small card on a white screen;
+     the foot's shade waits until it fills the screen */
+  &.opening.is-opening {
+    background: #fff;
+
+    &::after {
+      opacity: 0;
+    }
+
+    > .bg {
+      z-index: 1;
+      overflow: hidden;
+      will-change: clip-path;
+    }
+
+    > .bg > picture {
+      will-change: scale;
+    }
+
+    > .content {
+      z-index: 2;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

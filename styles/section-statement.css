@@ -82,6 +82,36 @@ main > .section.statement.statement-lines.light > .default-content-wrapper :is(h
   color: #333;
 }
 
+/* a paragraph after the title: further lines, in the title's type and a lighter ink */
+main > .section.statement.statement-lines > .default-content-wrapper p {
+  max-width: none;
+  margin: 0 auto;
+  font-family: var(--font-family-display);
+  font-size: clamp(24px, 6.4vw, 30px);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+main > .section.statement.statement-lines.light > .default-content-wrapper p {
+  color: #666;
+}
+
+/* with Statement Large: bigger lines (48px on the 1280 wide design), the title in black */
+main > .section.statement.statement-lines.statement-large > .default-content-wrapper
+  :is(h1, h2, h3, h4, h5, h6, p) {
+  font-size: clamp(26px, 7.4vw, 34px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+main > .section.statement.statement-lines.statement-large.light > .default-content-wrapper
+  :is(h1, h2, h3, h4, h5, h6) {
+  color: #000;
+}
+
 /* phones: the lines run on and wrap to the screen */
 main > .section.statement.statement-lines > .default-content-wrapper br {
   display: none;
@@ -92,8 +122,17 @@ main > .section.statement.statement-lines > .default-content-wrapper br {
     font-size: clamp(24px, 2.8125vw, 54px);
   }
 
+  main > .section.statement.statement-lines > .default-content-wrapper p {
+    font-size: clamp(24px, 2.8125vw, 54px);
+  }
+
   main > .section.statement.statement-lines > .default-content-wrapper br {
     display: inline;
+  }
+
+  main > .section.statement.statement-lines.statement-large > .default-content-wrapper
+    :is(h1, h2, h3, h4, h5, h6, p) {
+    font-size: clamp(32px, 3.75vw, 72px);
   }
 }
 

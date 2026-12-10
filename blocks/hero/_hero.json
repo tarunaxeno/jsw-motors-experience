@@ -187,8 +187,8 @@
           "valueType": "boolean",
           "name": "classes_opening",
           "label": "Opening Animation",
-          "description": "Carousel only. The first slide opens as a small centred card, then fills the screen; the first two Text paragraphs sit either side of it.",
-          "condition": { "===": [{ "var": "classes" }, "carousel"] }
+          "description": "Carousel and Experience Center. The first slide (Experience Center: the photo) opens as a small centred card, then fills the screen. Carousel: the first two Text paragraphs sit either side of it. Experience Center: the event card opens after it.",
+          "condition": { "or": [{ "===": [{ "var": "classes" }, "carousel"] }, { "===": [{ "var": "classes" }, "experience"] }] }
         },
         {
           "component": "boolean",

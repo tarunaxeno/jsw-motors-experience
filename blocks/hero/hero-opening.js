@@ -67,14 +67,23 @@ function reveal(el, t) {
 }
 
 /**
- * Plays the opening on a decorated carousel hero.
+ * Plays the opening on a decorated carousel (or Experience Center) hero.
  * @param {Element} block the hero block
- * @param {{firstScreen: boolean, lines: Element[], content: Element}} options
- * `lines`: the opening lines; `content`: the first slide's content
+ * @param {{firstScreen: boolean, lines: Element[], content: Element,
+ *   copy?: Element[], onDone?: Function}} options
+ * `lines`: the opening lines; `content`: the first slide's content; `copy`: more of it, revealed
+ * with the heading (e.g. an eyebrow and intro text); `onDone`: called once it has played, or
+ * straight away when it's skipped
+ * @returns {boolean} whether it plays
  */
-export default function playOpening(block, { firstScreen, lines, content }) {
+export default function playOpening(block, {
+  firstScreen, lines, content, copy = [], onDone = () => {},
+}) {
   const bg = block.querySelector(':scope > .bg');
-  if (!bg) return;
+  if (!bg) {
+    onDone();
+    return false;
+  }
 
   // the opening's own copy of the two lines (the authored ones are kept for
   // screen readers only, by hero-opening.css)
@@ -88,7 +97,10 @@ export default function playOpening(block, { firstScreen, lines, content }) {
 
   const skip = !firstScreen || inEditor() || window.scrollY > 10
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (skip) return;
+  if (skip) {
+    onDone();
+    return false;
+  }
 
   const root = document.documentElement;
   const heading = content?.querySelector(':scope > h1, :scope > h2');
@@ -98,8 +110,10 @@ export default function playOpening(block, { firstScreen, lines, content }) {
     block.querySelector(':scope > .scroll'),
     block.querySelector('.slide-controls'),
   ].filter(Boolean);
-  const revealed = [heading, ctas, ...chrome].filter(Boolean);
+  const revealed = [heading, ctas, ...copy, ...chrome].filter(Boolean);
+  // what the film zooms on: the slides, else a single photo
   const slides = [...bg.querySelectorAll(':scope > .slide')];
+  if (!slides.length) slides.push(...bg.querySelectorAll(':scope > picture'));
 
   block.classList.add('is-opening');
   root.classList.add('hero-opening', 'hero-opening-nav');
@@ -146,6 +160,7 @@ export default function playOpening(block, { firstScreen, lines, content }) {
     root.classList.remove('hero-opening', 'hero-opening-nav');
     block.dispatchEvent(new CustomEvent('hero:hold', { detail: false }));
     unregister();
+    onDone();
   };
 
   // the timeline, in seconds of the source's
@@ -190,8 +205,10 @@ export default function playOpening(block, { firstScreen, lines, content }) {
     // the header (CSS transition, hero-opening.css) from 0.25s
     if (t >= 0.25) root.classList.remove('hero-opening-nav');
 
-    // heading 3.25s, buttons 3.45s, thumbnails / scroll cue / controls 3.6s on
+    // heading (and the rest of the copy) 3.25s, buttons 3.45s, thumbnails / scroll cue /
+    // controls 3.6s on
     if (heading) reveal(heading, (t - 3.25) / 0.8);
+    copy.forEach((el, i) => reveal(el, (t - 3.25 - i * 0.06) / 0.8));
     if (ctas) reveal(ctas, (t - 3.45) / 0.8);
     chrome.forEach((el, i) => reveal(el, (t - 3.6 - i * 0.08) / 0.8));
   };
@@ -228,4 +245,5 @@ export default function playOpening(block, { firstScreen, lines, content }) {
     last = now;
     frame = requestAnimationFrame(tick);
   });
+  return true;
 }
