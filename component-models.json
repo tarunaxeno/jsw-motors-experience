@@ -1795,7 +1795,7 @@
         "name": "classes",
         "label": "Style",
         "value": "",
-        "description": "Cover: full-screen image with items as colour swatches (Thumbnail = swatch). Cover sections in a row get a switch; give each a View name.",
+        "description": "Cover: full-screen image with items as colour swatches (Thumbnail = swatch). Cover sections in a row get a switch; give each a View name. Simulation: the interior in a choice of scenes; the Title heads the cards, each item is a scene (Image, optional Thumbnail, Title, Description), opened full screen to drag around.",
         "options": [
           {
             "name": "Default",
@@ -1804,6 +1804,10 @@
           {
             "name": "Cover",
             "value": "cover"
+          },
+          {
+            "name": "Simulation",
+            "value": "simulation"
           }
         ]
       },
