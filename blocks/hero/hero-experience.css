@@ -54,6 +54,20 @@ main > .section.hero-container .hero-wrapper .hero.experience {
     background: linear-gradient(to bottom, rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 55%) 100%);
   }
 
+  /* desktop: the photo framed as the design, closer in on the building (its left edge and
+     logo in the left half, its top a quarter down), not the full sky */
+  @media (width >= 900px) {
+    .bg {
+      overflow: hidden;
+    }
+
+    .bg-img {
+      object-position: 0 100%;
+      transform: scale(1.6);
+      transform-origin: 0 84%;
+    }
+  }
+
   /* ---- the copy ---- */
 
   .content {
