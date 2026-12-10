@@ -62,3 +62,48 @@ main > .section.statement .statement-word > span {
     font-size: clamp(44px, 6.4vw, 120px);
   }
 }
+
+/* with Statement Lines: a few lines of smaller text (36px on the 1280 wide design, scaling with
+   the screen), the author's line breaks kept from tablet up, each line rising in turn */
+main > .section.statement.statement-lines > .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+  max-width: none;
+  font-size: clamp(24px, 6.4vw, 30px);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* with Light: the design's white and dark grey */
+main > .section.statement.statement-lines.light {
+  background-color: #fff;
+}
+
+main > .section.statement.statement-lines.light > .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+  color: #333;
+}
+
+/* phones: the lines run on and wrap to the screen */
+main > .section.statement.statement-lines > .default-content-wrapper br {
+  display: none;
+}
+
+@media (width >= 600px) {
+  main > .section.statement.statement-lines > .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+    font-size: clamp(24px, 2.8125vw, 54px);
+  }
+
+  main > .section.statement.statement-lines > .default-content-wrapper br {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main > .section.statement.statement-lines.is-split:not(.is-in) .statement-word > span {
+    translate: 0 60%;
+    filter: blur(6px);
+  }
+
+  main > .section.statement.statement-lines.is-split.is-in .statement-word > span {
+    transition-delay: calc(0.2s + var(--statement-line, 0) * 180ms);
+  }
+}

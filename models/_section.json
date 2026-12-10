@@ -43,7 +43,7 @@
           "component": "multiselect",
           "name": "style",
           "label": "Style",
-          "description": "1.No Snap - Disables scroll-snap. 2.Hide Scroll Indicator - Hides hero scroll cue. 3.Article Hero - Add Image, Breadcrumb, Title, and Article Info. 4.Article Body - Styles article content. 5.Primary V2 Buttons - Uses Primary V2 style for section primary buttons. 6.Collage - Add Title, Text, and 8 Images. 7.Image Gradient - Darkens the bottom of section images and videos. 8.Wave In - Rises over previous section with a wave edge on scroll. 9.Side Panel (popups) - Opens /modals/ popups as a full-height right panel. 10.Product Page - Light background, dark text, and product layouts for Carousel, Vertical Tabs, Accordion, and Spec Table. 11.Statement - Large animated text; add only a short Title. 12.Hide Header - Hides header on scroll down; shows on scroll up. 13.Show Floater - Displays the Floater. 14.Reserve Band - Compact black band: add Title, labeled brochure links, utility link, and 2 buttons.",
+          "description": "1.No Snap - Disables scroll-snap. 2.Hide Scroll Indicator - Hides hero scroll cue. 3.Article Hero - Add Image, Breadcrumb, Title, and Article Info. 4.Article Body - Styles article content. 5.Primary V2 Buttons - Uses Primary V2 style for section primary buttons. 6.Collage - Add Title, Text, and 8 Images. 7.Image Gradient - Darkens the bottom of section images and videos. 8.Wave In - Rises over previous section with a wave edge on scroll. 9.Side Panel (popups) - Opens /modals/ popups as a full-height right panel. 10.Product Page - Light background, dark text, and product layouts for Carousel, Vertical Tabs, Accordion, and Spec Table. 11.Statement - Large animated text; add only a short Title. 12.Statement Lines - Use with Statement: smaller text over a few lines, each rising in turn; add a Text with one heading and Shift+Enter for each new line. 13.Hide Header - Hides header on scroll down; shows on scroll up. 14.Show Floater - Displays the Floater. 15.Reserve Band - Compact black band: add Title, labeled brochure links, utility link, and 2 buttons.",
           "options": [
             {
               "name": "No Snap",
@@ -88,6 +88,10 @@
             {
               "name": "Statement",
               "value": "statement"
+            },
+            {
+              "name": "Statement Lines",
+              "value": "statement-lines"
             },
             {
               "name": "Hide Header",
