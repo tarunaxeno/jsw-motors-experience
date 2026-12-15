@@ -187,6 +187,9 @@ export default function decorateSimulation(block) {
   view.append(look, now, strip, tools, dial);
 
   block.replaceChildren(scenes, picker, view);
+  // its clipped, absolute layers (scenes, cards) would read as floating layers to section-snap
+  // and swallow the page's scroll
+  block.dataset.snapPassthrough = '';
 
   let state = '';
   let current = Math.floor(items.length / 2);

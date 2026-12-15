@@ -234,6 +234,8 @@ export default function decorateExperience(block, {
   const parts = events.length ? buildCard(events, seeAll, helpers) : null;
   const shown = [bg, textCell, parts?.card].filter(Boolean);
   block.replaceChildren(...shown, ...rest);
+  // the clipped photo layer would read as a floating layer to section-snap and swallow scroll
+  if (bg) bg.dataset.snapPassthrough = '';
 
   // Opening Animation: the photo grows from a small card to full screen (hero-opening.js), the
   // copy fading in as it lands; the event card opens once it has played
