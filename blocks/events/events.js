@@ -545,26 +545,6 @@ export default async function decorate(block) {
   status.textContent = '';
   warmImages(block, slots.filter((card) => Math.abs(Number(card.dataset.offset)) <= 2));
 
-  // Spotlight: scrolling the page over the section slides the events, one per gesture, in
-  // date order; past the last (or before the first) the page scrolls on as usual
-  // (scripts/section-snap.js hands the section its gestures while it has steps)
-  const section = block.closest('.section');
-  if (spotlight && !inEditor && events.length > 1 && section) {
-    const shown = () => Number(slots[active].dataset.event);
-    const slideBy = (by) => {
-      block.style.removeProperty('--ev-duration'); // default timing, like key steps
-      go(active + by);
-    };
-    import('../../scripts/section-snap.js').then(({ registerBlockScroll }) => {
-      registerBlockScroll(section, {
-        canScrollDown: () => shown() < events.length - 1,
-        canScrollUp: () => shown() > 0,
-        scrollDown: () => slideBy(1),
-        scrollUp: () => slideBy(-1),
-      });
-    }).catch(() => {});
-  }
-
   if (!keyboard) return;
 
   stage.addEventListener('keydown', (e) => {

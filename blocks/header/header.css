@@ -309,6 +309,71 @@ header:has(.header) {
 
     .submenu {
       margin-top: 0;
+      padding: 0 0 0 calc(16 * var(--n-u));
+      list-style: none;
+    }
+
+    /* an item with a sub-menu (e.g. More): phones list its links under it, indented; desktop
+       opens them in a frosted panel under the item while it's expanded (a click, header.js) */
+    .submenu .item,
+    .submenu li {
+      padding: 6px 0;
+      font-size: 16px;
+    }
+
+    /* its label is text, not a link: the links' colour */
+    .drop {
+      color: var(--background-color);
+    }
+
+    @media (width >= 900px) {
+      .drop {
+        cursor: pointer;
+      }
+
+      .drop > .submenu {
+        position: absolute;
+        top: calc(100% + 22 * var(--n-u));
+        left: 50%;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: calc(2 * var(--n-u));
+        min-width: calc(170 * var(--n-u));
+        padding: calc(8 * var(--n-u));
+        border-radius: calc(14 * var(--n-u));
+        background: rgb(22 24 28 / 78%);
+        box-shadow: 0 calc(10 * var(--n-u)) calc(30 * var(--n-u)) rgb(0 0 0 / 25%);
+        translate: -50% calc(-6 * var(--n-u));
+        opacity: 0;
+        visibility: hidden;
+        backdrop-filter: blur(24px);
+        transition:
+          opacity 0.2s ease,
+          translate 0.2s ease,
+          visibility 0s linear 0.2s;
+      }
+
+      .drop[aria-expanded='true'] > .submenu {
+        translate: -50% 0;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 0.2s ease,
+          translate 0.2s ease;
+      }
+
+      .drop > .submenu li {
+        padding: 0;
+        font-size: inherit;
+      }
+
+      .drop > .submenu .link {
+        display: block;
+        margin: 0;
+        padding: calc(10 * var(--n-u)) calc(12 * var(--n-u));
+        color: var(--color-white, #fff);
+      }
     }
 
     /* the pill is drawn by the link's padding; the margin takes it back, so nothing moves */
