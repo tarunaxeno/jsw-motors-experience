@@ -1,0 +1,13 @@
+{
+  "sites": {
+    "jsw-motors-experience": {
+      "previewOrg": "tarunaxeno",
+      "previewSite": "jsw-motors-experience",
+      "contentHostUrl": "author-p8803-e1283844.adobeaemcloud.com",
+      "aemSitePath": "/content/jsw-experince-center",
+      "aemAssetsFolderPath": "/content/dam/jsw-experince-center",
+      "aemSiteName": "jsw-experince-center",
+      "aemSiteTitle": "JSW_EXPERINCE_CENTER"
+    }
+  }
+}
