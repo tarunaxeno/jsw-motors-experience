@@ -97,6 +97,12 @@ main > .section.statement.statement-lines > .default-content-wrapper p {
 
 main > .section.statement.statement-lines.light > .default-content-wrapper p {
   color: #666;
+  transition: color 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* scrolled on (section-statement.js): the grey lines ink to the title's black */
+main > .section.statement.statement-lines.light.is-inked > .default-content-wrapper p {
+  color: #000;
 }
 
 /* with Statement Large: bigger lines (48px on the 1280 wide design), the title in black */

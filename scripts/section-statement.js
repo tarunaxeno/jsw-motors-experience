@@ -91,9 +91,32 @@ export default function decorate(section) {
     new ResizeObserver(() => numberLines(words)).observe(section);
   }
 
+  // Statement Lines with grey lines (paragraphs after the title): the first scroll down inks
+  // them black, the next moves the page on; scrolling up turns them grey again first
+  // (scripts/section-snap.js hands the section its gestures while it has a step)
+  const grey = lines && parts.length > 1;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (grey && !calm) {
+    import('./section-snap.js').then(({ registerBlockScroll }) => {
+      registerBlockScroll(section, {
+        canScrollDown: () => !section.classList.contains('is-inked'),
+        canScrollUp: () => section.classList.contains('is-inked'),
+        scrollDown: () => section.classList.add('is-inked'),
+        scrollUp: () => section.classList.remove('is-inked'),
+      });
+    }).catch(() => {});
+  }
+
   // in once most of the section is on screen; out again once it has left, so it replays
   new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio >= 0.6) section.classList.add('is-in');
-    else if (!entry.isIntersecting || entry.intersectionRatio === 0) section.classList.remove('is-in');
+    if (entry.intersectionRatio >= 0.6) {
+      section.classList.add('is-in');
+      // no scroll steps without motion: the grey lines ink as the section arrives
+      if (grey && calm) section.classList.add('is-inked');
+    } else if (!entry.isIntersecting || entry.intersectionRatio === 0) {
+      section.classList.remove('is-in');
+      // left upwards (it's below the screen now): grey again for the next time down
+      if (grey && entry.boundingClientRect.top > 0) section.classList.remove('is-inked');
+    }
   }, { threshold: [0, 0.6] }).observe(section);
 }
