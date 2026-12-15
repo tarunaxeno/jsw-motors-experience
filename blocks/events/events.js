@@ -1,7 +1,12 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
+import { createOptimizedPicture, loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { token } from '../../scripts/utils/datalayer.js';
 
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const RESERVE = 'Reserve a spot';
+// Spotlight: each block's own rows, kept to rebuild it when a city is picked
+const SPOTLIGHT_ROWS = new WeakMap();
+const BUILT = new WeakSet();
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 // event dates are authored in IST; "past" is decided against today's IST date
 const AUTHOR_TZ = 'Asia/Kolkata';
@@ -59,7 +64,8 @@ function parseDate(text) {
 }
 
 /**
- * Reads one Event item row: image, alt text, city, date, description, venue.
+ * Reads one Event item row: image, alt text, city, date, description, venue, then (Spotlight)
+ * title, type, time and the Reserve link.
  * ALT Text has a cell of its own so it survives when no image is added;
  * content authored before that has no ALT cell, its alt text folded into the
  * image instead.
@@ -71,11 +77,111 @@ function readEvent(row) {
   const [imageCell, altCell, ...rest] = cells;
   const img = imageCell && imageCell.querySelector('img');
   const alt = (altCell && altCell.textContent.trim()) || (img && img.alt) || '';
-  const [city = '', dateText = '', description = '', venue = ''] = rest
-    .map((c) => c.textContent.trim());
+  const texts = rest.slice(0, 7).map((c) => c.textContent.trim());
+  const [city = '', dateText = '', description = '', venue = ''] = texts;
+  const [title = '', type = '', time = ''] = texts.slice(4);
+  const link = rest[7]?.querySelector('a[href]')?.getAttribute('href')
+    || (/^(\/|https?:)/.test(rest[7]?.textContent.trim() || '') ? rest[7].textContent.trim() : '');
   return {
-    row, img, alt, city, date: parseDate(dateText), description, venue,
+    row, img, alt, city, date: parseDate(dateText), description, venue, title, type, time, link,
   };
+}
+
+/** Spotlight: "SUN 20 DEC" for an event's day. */
+function dayLabel(date) {
+  const [y, m, d] = date.iso.split('-').map(Number);
+  return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
+}
+
+/**
+ * Spotlight card: the photo filling the card, with a white panel on it: type, day and time,
+ * the title, the description and the Reserve a spot button (a link once one is added).
+ */
+function buildSpotlightCard(event, eager) {
+  const li = document.createElement('li');
+  li.className = 'event event-spot';
+
+  const media = document.createElement('div');
+  media.className = 'event-media';
+  if (event.img) {
+    const picture = createOptimizedPicture(event.img.src, event.alt, eager, [
+      { media: '(min-width: 600px)', width: '1600' },
+      { width: '750' },
+    ]);
+    picture.querySelector('img').draggable = false;
+    media.append(picture);
+  }
+
+  const panel = document.createElement('div');
+  panel.className = 'event-panel';
+  const meta = document.createElement('p');
+  meta.className = 'event-meta';
+  if (event.type) meta.append(event.type);
+  if (event.date) {
+    if (event.type) meta.append(' · ');
+    const time = document.createElement('time');
+    time.dateTime = event.date.iso;
+    time.textContent = `${dayLabel(event.date)}${event.time ? `, ${event.time}` : ''}`;
+    meta.append(time);
+  } else if (event.time) {
+    meta.append(`${event.type ? ' · ' : ''}${event.time}`);
+  }
+  if (meta.childNodes.length) panel.append(meta);
+  const title = document.createElement('h3');
+  title.className = 'event-title';
+  title.textContent = event.title || event.city;
+  panel.append(title);
+  if (event.description) {
+    const p = document.createElement('p');
+    p.className = 'event-description';
+    p.textContent = event.description;
+    panel.append(p);
+  }
+  // no Reserve link yet: the button is there, doing nothing until one is added
+  const reserve = document.createElement(event.link ? 'a' : 'button');
+  reserve.className = 'event-reserve';
+  reserve.textContent = RESERVE;
+  if (event.link) reserve.href = event.link;
+  else reserve.type = 'button';
+  reserve.setAttribute('aria-label', `${RESERVE}: ${title.textContent}`);
+  reserve.dataset.cta = `events:${token(title.textContent) || 'not-set'}:reserve`;
+  reserve.dataset.ctaText = RESERVE;
+  panel.append(reserve);
+
+  li.append(media, panel);
+  return li;
+}
+
+/**
+ * Spotlight: All and one tab per city (in the order the events first name them); picking one
+ * rebuilds the carousel with that city's events.
+ */
+function buildFilter(block, cities, inEditor, rebuild) {
+  const nav = document.createElement('div');
+  nav.className = 'events-filter';
+  nav.setAttribute('role', 'group');
+  nav.setAttribute('aria-label', 'Show events in');
+  const current = block.dataset.city || '';
+  [['', 'All'], ...cities.map((c) => [c.toLowerCase(), c])].forEach(([value, label]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'events-filter-tab';
+    button.textContent = label;
+    button.dataset.city = value;
+    button.setAttribute('aria-pressed', String(value === current));
+    button.dataset.cta = `events:filter-${token(label) || 'all'}:view`;
+    button.dataset.ctaText = label;
+    // the editor shows every item, so the authors can reach each one
+    if (inEditor) button.disabled = true;
+    button.addEventListener('click', () => {
+      if (value === (block.dataset.city || '')) return;
+      if (value) block.dataset.city = value;
+      else delete block.dataset.city;
+      rebuild(value);
+    });
+    nav.append(button);
+  });
+  return nav;
 }
 
 function buildCard(event, eager) {
@@ -288,8 +394,16 @@ function warmImages(block, cards) {
  * loads and decorates the block
  * @param {Element} block The block element
  */
-export default function decorate(block) {
+export default async function decorate(block) {
   const inEditor = !!document.querySelector('[data-aue-resource]');
+  // Spotlight style: the big card with its panel, and the city tabs (events-spotlight.css)
+  const spotlight = block.classList.contains('spotlight');
+  const rebuilt = BUILT.has(block);
+  BUILT.add(block);
+  if (spotlight) {
+    if (!SPOTLIGHT_ROWS.has(block)) SPOTLIGHT_ROWS.set(block, [...block.children]);
+    if (!rebuilt) await loadCSS(`${window.hlx.codeBasePath}/blocks/events/events-spotlight.css`);
+  }
   const rows = [...block.children];
 
   // The block's own field (Heading) serialises as a leading single-cell row
@@ -301,6 +415,21 @@ export default function decorate(block) {
   const titleText = config[0] ? config[0].textContent.trim() : '';
 
   let events = rows.map(readEvent);
+  // Spotlight: the cities for the tabs, then only the picked one's events
+  const cities = [...new Map(events.filter((e) => e.city)
+    .map((e) => [e.city.toLowerCase(), e.city])).values()];
+  if (spotlight && block.dataset.city && !inEditor) {
+    events = events.filter((e) => e.city.toLowerCase() === block.dataset.city);
+  }
+  let filter = null;
+  if (spotlight && cities.length > 1) {
+    filter = buildFilter(block, cities, inEditor, (value) => {
+      block.replaceChildren(...SPOTLIGHT_ROWS.get(block));
+      decorate(block).then(() => {
+        block.querySelector(`.events-filter-tab[data-city="${value}"]`)?.focus({ preventScroll: true });
+      });
+    });
+  }
   let start = 0;
   const today = isoInAuthorTz(new Date());
   if (!inEditor) {
@@ -325,8 +454,8 @@ export default function decorate(block) {
   const noMotion = inEditor || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!events.length) {
-    block.replaceChildren(title);
-    reveal(block, noMotion);
+    block.replaceChildren(title, ...(filter ? [filter] : []));
+    reveal(block, noMotion || rebuilt);
     return;
   }
 
@@ -335,12 +464,14 @@ export default function decorate(block) {
   const first = block.closest('.section') === document.querySelector('main .section');
   while (slots.length < (events.length > 1 ? MIN_SLOTS : 1)) {
     events.forEach((event, i) => {
-      const card = buildCard(event, first && slots.length === 0 && i === start);
+      const build = spotlight ? buildSpotlightCard : buildCard;
+      const card = build(event, first && slots.length === 0 && i === start);
       card.dataset.event = i;
       // one identity per event, shared by the looped copies
       card.dataset.cta = `events:${token(event.city) || 'not-set'}:view`;
       card.dataset.ctaPosition = String(i + 1);
-      card.dataset.ctaText = card.firstElementChild.textContent.replace(/\s+/g, ' ').trim();
+      card.dataset.ctaText = (card.querySelector('.event-title') || card.firstElementChild)
+        .textContent.replace(/\s+/g, ' ').trim();
       // past events are grayscale, today's and upcoming ones in colour
       if (event.date && event.date.iso < today) card.classList.add('is-past');
       // keep Universal Editor selection on the first copy of each item
@@ -361,9 +492,11 @@ export default function decorate(block) {
   status.className = 'events-status';
   status.setAttribute('aria-live', 'polite');
   stage.append(track, status);
-  block.replaceChildren(title, stage);
-  reveal(block, noMotion);
-  fitToScreen(block);
+  block.replaceChildren(title, ...(filter ? [filter] : []), stage);
+  // a city picked: the new cards fade in where they are, the heading stays
+  if (rebuilt) block.classList.add('is-refiltered');
+  reveal(block, noMotion || rebuilt);
+  if (!rebuilt) fitToScreen(block);
 
   let active = start;
   const count = slots.length;
@@ -390,6 +523,8 @@ export default function decorate(block) {
       card.classList.toggle('is-active', offset === 0);
       card.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
       if (keyboard) card.tabIndex = offset === 0 ? 0 : -1;
+      // Spotlight: only the centred card's button can be reached
+      card.querySelectorAll('.event-reserve').forEach((el) => { el.tabIndex = offset === 0 ? 0 : -1; });
     });
     // preventScroll: the stage clips its overflow, focusing must not scroll it
     if (hadFocus) slots[active].focus({ preventScroll: true });
@@ -581,7 +716,11 @@ export default function decorate(block) {
 
   // clicking a side card (either side) slides it into the centre
   stage.addEventListener('click', (e) => {
-    if (dragged) return;
+    // a drag that ended over a link doesn't follow it
+    if (dragged) {
+      e.preventDefault();
+      return;
+    }
     const card = e.target.closest('.event');
     const offset = card ? Number(card.dataset.offset) : 0;
     if (!offset) return;

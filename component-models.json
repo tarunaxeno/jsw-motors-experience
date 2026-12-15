@@ -923,6 +923,23 @@
         "name": "title",
         "label": "Heading",
         "value": "Upcoming events"
+      },
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Style",
+        "value": "",
+        "description": "Spotlight: a large card per event with its photo and a white panel (type, day and time, title, description, Reserve a spot), and tabs to show one city's events.",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Spotlight",
+            "value": "spotlight"
+          }
+        ]
       }
     ]
   },
@@ -967,13 +984,40 @@
         "valueType": "string",
         "name": "description",
         "label": "Event Description",
-        "description": "Recommended character limit: 35 characters."
+        "description": "Recommended character limit: 35 characters (Spotlight: up to about 160)."
       },
       {
         "component": "text",
         "valueType": "string",
         "name": "venue",
         "label": "Event Venue"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Event Title",
+        "description": "Spotlight only, e.g. Ask the team. Uses the city when empty."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "type",
+        "label": "Event Type",
+        "description": "Spotlight only, e.g. Workshop."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Event Time",
+        "description": "Spotlight only, e.g. 6:00 PM."
+      },
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Reserve Link",
+        "description": "Spotlight only. Optional: where Reserve a spot goes. Without it the button is shown but does nothing yet."
       }
     ]
   },

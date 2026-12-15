@@ -1,0 +1,288 @@
+/*
+ * Events, style Spotlight (events.js): on white, the heading, a tab per city and a row of large
+ * cards; the centred card's photo fills it with a white panel on its left (type, day and time,
+ * title, description and Reserve a spot); the side cards, a little shorter, fade to grey with
+ * the panel folded down to its first lines. Sizes are the design's 1280 x 720 frame (desktop).
+ * The carousel itself (positions, drag, wheel, keys) is the block's: this sets its variables.
+ */
+
+main > .section.events-container:has(> .events-wrapper > .events.spotlight) {
+  background: #fff;
+}
+
+.block.events.spotlight {
+  /* phones */
+  --ev-u: calc(clamp(0.75px, min(100vw / 390, 100svh / 844), 1.2px) * var(--ev-fit, 1));
+  --ev-top: calc(108 * var(--ev-u));
+  --ev-title-size: calc(32 * var(--ev-u));
+  --ev-title-lh: calc(34 * var(--ev-u));
+  --ev-stage-gap: calc(24 * var(--ev-u));
+  --ev-stage-h: calc(560 * var(--ev-u));
+  --ev-card-w: calc(330 * var(--ev-u));
+  --ev-gap: calc(12 * var(--ev-u));
+  --ev-lift: calc(28 * var(--ev-u));
+  --ev-radius: calc(20 * var(--ev-u));
+  --sp-inset: calc(10 * var(--ev-u));
+  --sp-panel-w: calc(100% - 2 * var(--sp-inset));
+  --sp-panel-h: calc(290 * var(--ev-u));
+  --sp-panel-h-side: calc(120 * var(--ev-u));
+  --sp-panel-radius: calc(14 * var(--ev-u));
+  --sp-pad: calc(18 * var(--ev-u));
+  --sp-ink: #111;
+  --sp-text: #555;
+  --sp-muted: #888;
+  --sp-tab: #777;
+  --sp-tab-on: #3f9fc6;
+
+  color: var(--sp-ink);
+  background: #fff;
+
+  @media (width >= 900px) {
+    --ev-u: calc(clamp(0.6px, min(100vw / 1280, 100svh / 720), 1.5px) * var(--ev-fit, 1));
+    --ev-top: calc(100 * var(--ev-u));
+    --ev-title-size: calc(42 * var(--ev-u));
+    --ev-title-lh: calc(44 * var(--ev-u));
+    --ev-stage-gap: calc(30 * var(--ev-u));
+    --ev-stage-h: calc(488 * var(--ev-u));
+    --ev-card-w: calc(973 * var(--ev-u));
+    --ev-gap: calc(15 * var(--ev-u));
+    --ev-lift: calc(33 * var(--ev-u));
+    --ev-radius: calc(24 * var(--ev-u));
+    --sp-inset: calc(12 * var(--ev-u));
+    --sp-panel-w: calc(361 * var(--ev-u));
+    --sp-panel-h: calc(463 * var(--ev-u));
+    --sp-panel-h-side: calc(135 * var(--ev-u));
+    --sp-panel-radius: calc(17 * var(--ev-u));
+    --sp-pad: calc(20 * var(--ev-u));
+  }
+
+  & .events-title {
+    font-weight: var(--font-weight-regular);
+    letter-spacing: -0.02em;
+    color: #333;
+  }
+
+  /* ---- the city tabs ---- */
+
+  & .events-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(8 * var(--ev-u)) calc(18 * var(--ev-u));
+    margin: calc(14 * var(--ev-u)) auto 0;
+    padding: 0 var(--spacing-16, 16px);
+    opacity: min(1, calc(var(--enter, 1) * 1.6));
+
+    @media (width >= 900px) {
+      gap: calc(25 * var(--ev-u));
+      margin-top: calc(13 * var(--ev-u));
+    }
+  }
+
+  & .events-filter-tab {
+    margin: 0;
+    padding: calc(2 * var(--ev-u)) 0;
+    border: 0;
+    font-family: var(--font-family-base);
+    font-size: calc(13 * var(--ev-u));
+    line-height: calc(20 * var(--ev-u));
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--sp-tab);
+    background: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    @media (width >= 900px) {
+      font-size: calc(15 * var(--ev-u));
+    }
+  }
+
+  & .events-filter-tab:hover,
+  & .events-filter-tab:focus-visible {
+    color: #333;
+  }
+
+  & .events-filter-tab:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 3px;
+  }
+
+  & .events-filter-tab[aria-pressed='true'] {
+    color: var(--sp-tab-on);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  & .events-filter-tab[aria-pressed='true']::before {
+    content: '[';
+  }
+
+  & .events-filter-tab[aria-pressed='true']::after {
+    content: ']';
+  }
+
+  & .events-filter-tab:disabled {
+    cursor: default;
+  }
+
+  /* a city picked: its cards fade in where they are */
+  &.is-refiltered .events-track {
+    animation: events-spotlight-in 0.45s var(--ev-ease) both;
+  }
+
+  /* ---- the cards ---- */
+
+  /* the side cards are as wide as the centred one, shorter by --ev-lift, bottoms level */
+  & .event-spot {
+    height: calc(var(--ev-stage-h) - var(--ev-lift) * (1 - var(--t)));
+    overflow: hidden;
+    border-radius: var(--ev-radius);
+    isolation: isolate;
+    transition:
+      transform var(--ev-duration) var(--ev-ease),
+      height var(--ev-duration) var(--ev-ease);
+  }
+
+  /* the side cards' white wash, over the photo and the panel */
+  & .event-spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: #fff;
+    opacity: calc(0.55 * (1 - var(--t)));
+    pointer-events: none;
+    transition: opacity var(--ev-duration) var(--ev-ease);
+  }
+
+  & .event-spot .event-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: var(--ev-radius);
+    background-color: #e9e9e9;
+  }
+
+  /* the side cards are grey; a past event is grey everywhere */
+  & .event-spot .event-media img {
+    filter: grayscale(calc(1 - var(--t) * (1 - var(--g))));
+  }
+
+  /* the panel: full height on the centred card, folded down to its first lines on the sides */
+  & .event-panel {
+    position: absolute;
+    bottom: var(--sp-inset);
+    left: var(--sp-inset);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: var(--sp-panel-w);
+    height: calc(var(--sp-panel-h-side) + (var(--sp-panel-h) - var(--sp-panel-h-side)) * var(--t));
+    padding: var(--sp-pad) calc(var(--sp-pad) + 2 * var(--ev-u));
+    overflow: hidden;
+    border-radius: var(--sp-panel-radius);
+    background: #fff;
+    transition: height var(--ev-duration) var(--ev-ease);
+  }
+
+  & .event-meta {
+    margin: 0;
+    font-family: var(--font-family-base);
+    font-size: calc(11 * var(--ev-u));
+    line-height: calc(16 * var(--ev-u));
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--sp-muted);
+  }
+
+  & .event-title {
+    margin: calc(12 * var(--ev-u)) 0 0;
+    font-family: var(--font-family-display);
+    font-size: calc(24 * var(--ev-u));
+    font-weight: var(--font-weight-regular);
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--sp-ink);
+
+    @media (width >= 900px) {
+      font-size: calc(28 * var(--ev-u));
+    }
+  }
+
+  & .event-spot .event-description {
+    max-width: none;
+    margin: calc(8 * var(--ev-u)) 0 0;
+    font-family: var(--font-family-base);
+    font-size: calc(14 * var(--ev-u));
+    line-height: 1.45;
+    letter-spacing: 0;
+    color: var(--sp-text);
+  }
+
+  /* Reserve a spot: the panel's foot, on the centred card only */
+  & .event-reserve {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    box-sizing: border-box;
+    min-width: calc(179 * var(--ev-u));
+    height: calc(49 * var(--ev-u));
+    margin-top: auto;
+    padding: 0 calc(24 * var(--ev-u));
+    border: 0;
+    border-radius: calc(6 * var(--ev-u));
+    font-family: var(--font-family-base);
+    font-size: calc(13 * var(--ev-u));
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+    background: #000;
+    opacity: var(--t);
+    cursor: pointer;
+    transition:
+      opacity var(--ev-duration) var(--ev-ease),
+      background-color 0.2s ease;
+  }
+
+  & .event-reserve:hover,
+  & .event-reserve:focus-visible {
+    color: #fff;
+    background: #333;
+  }
+
+  & .event-reserve:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  & .event-spot:focus-visible {
+    outline-color: #333;
+  }
+
+  /* the design has no arrows: side cards, a drag, a swipe or the arrow keys move the row */
+  & .events-nav {
+    display: none;
+  }
+}
+
+@keyframes events-spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(16 * var(--ev-u)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block.events.spotlight.is-refiltered .events-track {
+    animation: none;
+  }
+}
