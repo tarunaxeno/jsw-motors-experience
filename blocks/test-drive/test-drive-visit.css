@@ -1,0 +1,599 @@
+/*
+ * Test Drive, style Visit (test-drive-visit.js): "Book a slot" at an Experience Centre. The form
+ * on the left (heading, the step's title and count, its fields, Back and Continue), the centre
+ * photo (step 1) or the map (steps 2 to 4) on the right, and the confirmation dialog. Sizes are
+ * the design's 1280 x 720 frame, scaled by --u to the screen. Phones: one column, no photo or map.
+ */
+
+/* a part's states follow its base rule; the selectors style different states or places of one
+   element and never compete for the same declaration (as test-drive.css) */
+/* stylelint-disable no-descending-specificity */
+
+.test-drive.visit {
+  --u: clamp(0.85px, 100vw / 390, 1.2px);
+  --tv-ink: #111;
+  --tv-text: #333;
+  --tv-muted: #777;
+  --tv-field: #f3f3f3;
+  --tv-line: #e3e3e3;
+  --tv-radius: calc(10 * var(--u));
+
+  box-sizing: border-box;
+  display: block;
+  min-height: 100svh;
+  padding: calc(var(--nav-offset, 91px) + 12px) calc(20 * var(--u)) calc(32 * var(--u));
+  color: var(--tv-text);
+  background: #fff;
+  font-family: var(--font-family-base);
+
+  @media (width >= 900px) {
+    --u: clamp(0.7px, min(100vw / 1280, 100svh / 720), 1.5px);
+
+    display: grid;
+    grid-template-columns: calc(490 * var(--u)) 1fr;
+    column-gap: calc(72 * var(--u));
+    height: 100svh;
+    padding: calc(96 * var(--u)) calc(65 * var(--u)) calc(46 * var(--u)) calc(58 * var(--u));
+  }
+
+  :is(h2, h3, p, dl, dd) {
+    margin: 0;
+  }
+
+  /* ---- the left column ---- */
+
+  .tv-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tv-title {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-family-display);
+    font-size: calc(30 * var(--u));
+    font-weight: var(--font-weight-regular);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+
+    @media (width >= 900px) {
+      font-size: calc(36 * var(--u));
+    }
+  }
+
+  .tv-title-main {
+    color: #000;
+  }
+
+  .tv-title-sub {
+    color: #666;
+  }
+
+  .tv-form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: calc(36 * var(--u));
+  }
+
+  .tv-step-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(16 * var(--u));
+    margin-bottom: calc(16 * var(--u));
+  }
+
+  .tv-step-title {
+    font-family: var(--font-family-base);
+    font-size: calc(19 * var(--u));
+    font-weight: var(--font-weight-regular);
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tv-ink);
+
+    @media (width >= 900px) {
+      font-size: calc(20 * var(--u));
+    }
+  }
+
+  .tv-step-title:focus {
+    outline: none;
+  }
+
+  .tv-count {
+    font-size: calc(13 * var(--u));
+    color: var(--tv-muted);
+  }
+
+  .tv-count strong {
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--tv-ink);
+  }
+
+  .tv-pane[hidden] {
+    display: none;
+  }
+
+  /* the radios are the cards' own: the input stays for keyboards and screen readers */
+  .tv-radio-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* 1. the centres */
+  .tv-centres {
+    display: flex;
+    flex-direction: column;
+    gap: calc(13 * var(--u));
+  }
+
+  .tv-centre {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--u));
+    min-height: calc(68 * var(--u));
+    padding: calc(12 * var(--u)) calc(22 * var(--u)) calc(12 * var(--u)) calc(20 * var(--u));
+    border: 1px solid transparent;
+    border-radius: var(--tv-radius);
+    box-sizing: border-box;
+    background: var(--tv-field);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .tv-centre:hover {
+    border-color: var(--tv-line);
+  }
+
+  .tv-centre:has(.tv-radio-input:checked) {
+    border-color: var(--tv-line);
+    background: #fff;
+  }
+
+  .tv-centre:has(.tv-radio-input:focus-visible) {
+    outline: 2px solid var(--tv-ink);
+    outline-offset: 2px;
+  }
+
+  .tv-centre-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+  }
+
+  .tv-centre-city {
+    font-size: calc(16 * var(--u));
+    color: var(--tv-ink);
+  }
+
+  .tv-centre-line {
+    font-size: calc(12 * var(--u));
+    line-height: 1.35;
+    color: var(--tv-muted);
+  }
+
+  .tv-radio {
+    flex: 0 0 auto;
+    width: calc(19 * var(--u));
+    height: calc(19 * var(--u));
+    border: 1px solid #b5b5b5;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: #fff;
+    transition: border-color 0.2s ease;
+  }
+
+  .tv-radio-input:checked ~ .tv-radio {
+    border: 1.5px solid var(--tv-ink);
+    background: radial-gradient(circle, var(--tv-ink) 0 42%, #fff 46%);
+  }
+
+  /* 2. the date and slots */
+  .tv-fields {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tv-label {
+    display: block;
+    margin: 0 0 calc(10 * var(--u));
+    font-size: calc(14 * var(--u));
+    color: var(--tv-ink);
+  }
+
+  .tv-label:not(:first-child) {
+    margin-top: calc(24 * var(--u));
+  }
+
+  .tv-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(47 * var(--u));
+    padding: 0 calc(14 * var(--u));
+    border: 1px solid transparent;
+    border-radius: calc(6 * var(--u));
+    font: inherit;
+    font-size: calc(14 * var(--u));
+    color: var(--tv-ink);
+    background: var(--tv-field);
+  }
+
+  .tv-input::placeholder {
+    color: var(--tv-muted);
+  }
+
+  .tv-input:focus-visible {
+    border-color: var(--tv-ink);
+    outline: none;
+  }
+
+  .tv-input[aria-invalid='true'] {
+    border-color: #c62828;
+  }
+
+  .tv-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(8 * var(--u));
+  }
+
+  .tv-slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(40 * var(--u));
+    border-radius: calc(6 * var(--u));
+    font-size: calc(12.5 * var(--u));
+    color: var(--tv-ink);
+    background: var(--tv-field);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .tv-slot:hover {
+    background: #e8e8e8;
+  }
+
+  .tv-slot:has(.tv-radio-input:checked) {
+    color: #fff;
+    background: #000;
+  }
+
+  .tv-slot:has(.tv-radio-input:disabled) {
+    color: #aaa;
+    background: transparent;
+    cursor: default;
+  }
+
+  .tv-slot:has(.tv-radio-input:focus-visible) {
+    outline: 2px solid var(--tv-ink);
+    outline-offset: 2px;
+  }
+
+  /* 3. the details */
+  .tv-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(9 * var(--u));
+  }
+
+  .tv-field-email,
+  .tv-field-phone {
+    grid-column: 1 / -1;
+  }
+
+  .tv-field-phone {
+    display: grid;
+    grid-template-columns: calc(47 * var(--u)) 1fr;
+    gap: calc(9 * var(--u));
+  }
+
+  .tv-prefix {
+    display: grid;
+    place-items: center;
+    height: calc(47 * var(--u));
+    border-radius: calc(6 * var(--u));
+    font-size: calc(14 * var(--u));
+    color: var(--tv-muted);
+    background: var(--tv-field);
+  }
+
+  /* 4. the check (and the confirmation's list) */
+  .tv-review {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tv-review dt {
+    margin-top: calc(12 * var(--u));
+    font-size: calc(11 * var(--u));
+    color: var(--tv-muted);
+  }
+
+  .tv-review dt:first-child {
+    margin-top: 0;
+  }
+
+  .tv-review dd {
+    padding-bottom: calc(10 * var(--u));
+    border-bottom: 1px solid var(--tv-line);
+    font-size: calc(14.5 * var(--u));
+    color: var(--tv-ink);
+  }
+
+  .tv-review dd:last-child {
+    border-bottom: 0;
+  }
+
+  .tv-error {
+    min-height: calc(18 * var(--u));
+    margin-top: calc(10 * var(--u));
+    font-size: calc(12.5 * var(--u));
+    color: #c62828;
+  }
+
+  .tv-legal {
+    margin-top: auto;
+    padding-top: calc(16 * var(--u));
+    font-size: calc(10.5 * var(--u));
+    line-height: 1.4;
+    color: #555;
+  }
+
+  .tv-legal p {
+    margin: 0;
+  }
+
+  .tv-legal a {
+    color: inherit;
+  }
+
+  .tv-legal[hidden] {
+    display: none;
+  }
+
+  .tv-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(12 * var(--u));
+    margin-top: calc(20 * var(--u));
+  }
+
+  /* no legal notice to push them down: the buttons still sit at the foot */
+  .tv-form:not(:has(.tv-legal:not([hidden]))) .tv-actions {
+    margin-top: auto;
+  }
+
+  .tv-error + .tv-actions {
+    padding-top: calc(10 * var(--u));
+  }
+
+  /* step 1: Continue alone, the design's width */
+  .tv-back[hidden] + .tv-next {
+    grid-column: 1;
+  }
+
+  .tv-button {
+    box-sizing: border-box;
+    height: calc(49 * var(--u));
+    padding: 0 calc(16 * var(--u));
+    border: 1px solid #000;
+    border-radius: calc(8 * var(--u));
+    font: inherit;
+    font-size: calc(12.5 * var(--u));
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .tv-button[hidden] {
+    display: none;
+  }
+
+  .tv-back {
+    color: #000;
+    background: #fff;
+  }
+
+  .tv-back:hover,
+  .tv-back:focus-visible {
+    background: #f1f1f1;
+  }
+
+  .tv-next {
+    color: #fff;
+    background: #000;
+  }
+
+  .tv-next:hover,
+  .tv-next:focus-visible {
+    background: #333;
+  }
+
+  .tv-next:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .tv-button:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  /* ---- the right column ---- */
+
+  .tv-aside {
+    display: none;
+
+    @media (width >= 900px) {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: calc(20 * var(--u));
+      background: #eceded;
+    }
+  }
+
+  .tv-photo,
+  .tv-map {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .tv-photo picture,
+  .tv-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &[data-step='1'] .tv-map,
+  &:not([data-step='1']) .tv-photo {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* no map (no key yet): a quiet grey panel with faint streets, the pin and label over it */
+  .tv-map {
+    background:
+      linear-gradient(115deg, transparent 47%, rgb(255 255 255 / 45%) 47.7% 48.3%, transparent 49.5%),
+      linear-gradient(20deg, transparent 58%, rgb(255 255 255 / 40%) 58.7% 59.2%, transparent 60%),
+      linear-gradient(80deg, transparent 30%, rgb(255 255 255 / 35%) 30.6% 31%, transparent 31.8%),
+      linear-gradient(160deg, transparent 70%, rgb(255 255 255 / 35%) 70.6% 71%, transparent 71.7%),
+      #ebebeb;
+  }
+
+  &.has-map .tv-map {
+    background: #ebebeb;
+  }
+
+  .tv-map .map-canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .tv-pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .tv-pin-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(12 * var(--u));
+    height: calc(12 * var(--u));
+    border-radius: 50%;
+    background: #000;
+    box-shadow: 0 0 0 calc(16 * var(--u)) rgb(0 0 0 / 12%);
+    translate: -50% -50%;
+  }
+
+  .tv-pin-label {
+    position: absolute;
+    bottom: calc(36 * var(--u));
+    left: calc(-90 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * var(--u));
+    width: max-content;
+    max-width: calc(260 * var(--u));
+    padding: calc(9 * var(--u)) calc(12 * var(--u));
+    border-radius: calc(6 * var(--u));
+    background: #fff;
+    box-shadow: 0 calc(4 * var(--u)) calc(16 * var(--u)) rgb(0 0 0 / 10%);
+  }
+
+  .tv-pin-name {
+    font-size: calc(12.5 * var(--u));
+    font-weight: var(--font-weight-regular);
+    color: var(--tv-ink);
+  }
+
+  .tv-pin-address {
+    font-size: calc(10 * var(--u));
+    color: #888;
+  }
+
+  .tv-pin-address:empty {
+    display: none;
+  }
+
+  /* ---- the confirmation ---- */
+
+  .tv-done {
+    box-sizing: border-box;
+    width: min(calc(523 * var(--u)), calc(100vw - 32px));
+    max-height: calc(100svh - 32px);
+    padding: calc(40 * var(--u)) calc(40 * var(--u)) calc(38 * var(--u));
+    border: 0;
+    border-radius: calc(22 * var(--u));
+    color: var(--tv-text);
+    background: #fff;
+  }
+
+  .tv-done::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  .tv-done-title {
+    font-family: var(--font-family-display);
+    font-size: calc(26 * var(--u));
+    font-weight: var(--font-weight-regular);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: #000;
+  }
+
+  .tv-done-text,
+  .tv-done-id {
+    font-size: calc(11.5 * var(--u));
+    line-height: 1.45;
+  }
+
+  .tv-done-text {
+    margin-top: calc(8 * var(--u));
+    color: var(--tv-ink);
+  }
+
+  .tv-done-id {
+    color: var(--tv-muted);
+  }
+
+  .tv-done-review {
+    margin-top: calc(26 * var(--u));
+  }
+
+  .tv-done .tv-actions {
+    margin-top: calc(32 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-drive.visit :is(.tv-photo, .tv-map, .tv-centre, .tv-slot, .tv-button) {
+    transition: none;
+  }
+}
