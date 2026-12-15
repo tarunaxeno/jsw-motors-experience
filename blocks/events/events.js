@@ -15,9 +15,6 @@ const AUTHOR_TZ = 'Asia/Kolkata';
 const MIN_SLOTS = 7;
 const LOCK = 6; // px of movement before a gesture is claimed as a horizontal drag
 const FLICK = 0.4; // px/ms release speed that advances one card on a short drag
-// Spotlight is a slider: the row follows the scroll or drag and settles on the nearest card;
-// only a fast flick (px/ms) moves on a card it hasn't been moved halfway to
-const SLIDER_FLICK = 1.2;
 // touch / mobile: one card per swipe; past a full card the row only follows
 // this fraction of the extra finger travel (rubber-band), so it can't race
 const TOUCH_RESIST = 0.25;
@@ -597,8 +594,7 @@ export default async function decorate(block) {
   const settle = (dx, velocity, maxCards = 2) => {
     const s = step();
     let delta = -Math.round(dx / s);
-    const flick = spotlight ? SLIDER_FLICK : FLICK;
-    if (!delta && Math.abs(velocity) > flick) delta = velocity < 0 ? 1 : -1;
+    if (!delta && Math.abs(velocity) > FLICK) delta = velocity < 0 ? 1 : -1;
     delta = Math.max(-maxCards, Math.min(maxCards, delta));
     const distance = Math.abs(dx + delta * s);
     // an ease-out cubic starts at 3× its average speed: pick the duration so
@@ -659,8 +655,7 @@ export default async function decorate(block) {
 
   stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    // Spotlight: the row follows the finger on every screen, as a slider
-    single = !spotlight && (e.pointerType === 'touch' || MOBILE_MQ.matches);
+    single = e.pointerType === 'touch' || MOBILE_MQ.matches;
     dragging = true;
     locked = false;
     dragged = false;
@@ -750,13 +745,12 @@ export default async function decorate(block) {
 
   const endWheel = () => {
     wheelTimer = 0;
-    if ((MOBILE_MQ.matches && !spotlight) || wheelFrom < 0) {
+    if (MOBILE_MQ.matches || wheelFrom < 0) {
       wheelLocked = false;
       return;
     }
     // no card handed over: nudge one card on in the scroll's direction
-    // (Spotlight: no nudge, it settles on the nearest card)
-    const nudge = !spotlight && active === wheelFrom && Math.abs(wheelDx) >= WHEEL_NUDGE;
+    const nudge = active === wheelFrom && Math.abs(wheelDx) >= WHEEL_NUDGE;
     settle(wheelDx, nudge ? Math.sign(wheelDx) * FLICK * 1.5 : 0);
     wheelFrom = -1;
   };
@@ -770,7 +764,7 @@ export default async function decorate(block) {
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(endWheel, WHEEL_QUIET_MS);
 
-    if (MOBILE_MQ.matches && !spotlight) {
+    if (MOBILE_MQ.matches) {
       const settled = performance.now() - wheelStepAt > SETTLE_MAX;
       if (wheelLocked && settled && Math.abs(px) >= WHEEL_NOTCH_MIN) wheelLocked = false;
       if (wheelLocked) return;
