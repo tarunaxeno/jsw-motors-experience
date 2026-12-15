@@ -172,6 +172,15 @@ main > .section.events-container:has(> .events-wrapper > .events.spotlight) {
     filter: grayscale(calc(1 - var(--t) * (1 - var(--g))));
   }
 
+  /* desktop: the photo a little closer in from its left edge, so what's in its middle sits clear
+     of the panel, as in the design */
+  @media (width >= 900px) {
+    & .event-spot .event-media img {
+      transform: scale(1.1);
+      transform-origin: 0 50%;
+    }
+  }
+
   /* the panel: full height on the centred card, folded down to its first lines on the sides */
   & .event-panel {
     position: absolute;
