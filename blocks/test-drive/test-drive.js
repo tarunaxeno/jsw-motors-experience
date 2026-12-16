@@ -155,6 +155,15 @@ function radioGroup(group, onPick) {
  * @param {Element} block
  */
 export default async function decorate(block) {
+  // Visit style: "Book a slot" at an Experience Centre, one screen (test-drive-visit.js)
+  if (block.classList.contains('visit')) {
+    const [{ default: decorateVisit }] = await Promise.all([
+      import('./test-drive-visit.js'),
+      loadCSS(`${window.hlx.codeBasePath}/blocks/test-drive/test-drive-visit.css`),
+    ]);
+    decorateVisit(block);
+    return;
+  }
   const section = block.closest('.section');
   // the form scrolls with the page: its section leaves the snap (set before section snap starts)
   section?.classList.add('no-snap');

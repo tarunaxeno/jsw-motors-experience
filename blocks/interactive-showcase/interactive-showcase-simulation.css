@@ -1,0 +1,545 @@
+/*
+ * interactive-showcase, style Simulation (interactive-showcase-simulation.js): the interior in a
+ * choice of scenes. data-state on the block: intro (the dimmed interior), pick (the cards over
+ * the blurred scene) and view (the scene full screen, dragged around). Sizes are the design's
+ * 1280 x 720 frame, scaled by --u to the screen.
+ */
+
+/* the scenes' state rules come before the cards' and thumbnails' own image rules: they never
+   match the same images */
+/* stylelint-disable no-descending-specificity */
+
+main > .section > .interactive-showcase-wrapper:has(> .interactive-showcase.simulation) {
+  padding: 0;
+}
+
+main .interactive-showcase.simulation {
+  --u: clamp(0.85px, 100vw / 390, 1.3px);
+  --sim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sim-glass: rgb(20 20 22 / 55%);
+  --sim-glass-light: rgb(255 255 255 / 12%);
+  --sim-card-w: calc(300 * var(--u));
+  --sim-card-h: calc(420 * var(--u));
+  --sim-card-shift: calc(258 * var(--u));
+  --sim-pan-x: 0px;
+  --sim-pan-y: 0px;
+  --sim-dial: 0deg;
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+  color: #fff;
+  background: #0b0b0c;
+  font-family: var(--font-family-base);
+
+  @media (width >= 900px) {
+    --u: clamp(0.7px, min(100vw / 1280, 100svh / 720), 1.5px);
+    --sim-card-w: calc(638 * var(--u));
+    --sim-card-h: calc(455 * var(--u));
+    --sim-card-shift: calc(567 * var(--u));
+  }
+
+  :is(h2, h3, p) {
+    margin: 0;
+  }
+
+  button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* ---- the scenes ---- */
+
+  .sim-scenes {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  /* a soft shade at the edges and foot, darker in the intro */
+  .sim-scenes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 55%) 100%),
+      linear-gradient(to bottom, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 60%) 100%);
+    transition: opacity 0.8s var(--sim-ease);
+  }
+
+  .sim-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s var(--sim-ease);
+  }
+
+  .sim-scene.is-active {
+    opacity: 1;
+  }
+
+  .sim-scene picture,
+  .sim-scene img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sim-scene img {
+    object-fit: cover;
+    transition:
+      transform 0.9s var(--sim-ease),
+      filter 0.9s var(--sim-ease);
+  }
+
+  &[data-state='intro'] .sim-scene img {
+    filter: brightness(0.6);
+  }
+
+  &[data-state='pick'] .sim-scene img {
+    filter: blur(32px) brightness(0.6) saturate(1.15);
+    transform: scale(1.15);
+  }
+
+  &[data-state='view'] .sim-scene img {
+    transform: translate(var(--sim-pan-x), var(--sim-pan-y)) scale(1.3);
+  }
+
+  &[data-state='view'] .sim-scenes::after {
+    opacity: 0.8;
+  }
+
+  &.is-dragging .sim-scene img {
+    transition: filter 0.9s var(--sim-ease);
+  }
+
+  /* ---- 2. the cards ---- */
+
+  .sim-picker {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(24 * var(--u));
+    padding-top: calc(48 * var(--u));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--sim-ease);
+  }
+
+  &[data-state='pick'] .sim-picker {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sim-title {
+    font-family: var(--font-family-display);
+    font-size: calc(26 * var(--u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-transform: uppercase;
+
+    @media (width >= 900px) {
+      font-size: calc(36 * var(--u));
+    }
+  }
+
+  .sim-cards {
+    position: relative;
+    width: 100%;
+    height: var(--sim-card-h);
+    touch-action: pan-y;
+  }
+
+  .sim-card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: var(--sim-card-w);
+    height: 100%;
+    margin-left: calc(var(--sim-card-w) / -2);
+    padding: 0 calc(24 * var(--u)) calc(38 * var(--u));
+    overflow: hidden;
+    border-radius: calc(20 * var(--u));
+    box-sizing: border-box;
+    text-align: center;
+    translate: calc(var(--offset, 0) * var(--sim-card-shift)) 0;
+    opacity: 0;
+    filter: brightness(0.7);
+    scale: 0.75;
+    cursor: pointer;
+    transition:
+      translate 0.7s var(--sim-ease),
+      scale 0.7s var(--sim-ease),
+      opacity 0.5s var(--sim-ease),
+      filter 0.5s var(--sim-ease);
+  }
+
+  .sim-card.is-near {
+    opacity: 0.85;
+  }
+
+  .sim-card.is-current {
+    opacity: 1;
+    filter: none;
+    scale: 1;
+    cursor: default;
+    box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 35%);
+  }
+
+  .sim-card-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .sim-card-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 70%) 100%);
+  }
+
+  .sim-card-media picture,
+  .sim-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* only the current card's text */
+  .sim-card-title,
+  .sim-card-text,
+  .sim-enter {
+    opacity: 0;
+    transition: opacity 0.4s var(--sim-ease);
+  }
+
+  .sim-card.is-current :is(.sim-card-title, .sim-card-text, .sim-enter) {
+    opacity: 1;
+    transition-delay: 0.2s;
+  }
+
+  .sim-card-title {
+    font-family: var(--font-family-display);
+    font-size: calc(22 * var(--u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    text-transform: uppercase;
+
+    @media (width >= 900px) {
+      font-size: calc(30 * var(--u));
+    }
+  }
+
+  .sim-card-text {
+    margin-top: calc(6 * var(--u));
+    font-size: calc(13 * var(--u));
+    line-height: 1.3;
+  }
+
+  .sim-card.is-current .sim-card-text {
+    opacity: 0.85;
+  }
+
+  .sim-enter {
+    margin-top: calc(18 * var(--u));
+    padding: calc(10 * var(--u)) calc(14 * var(--u));
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: calc(6 * var(--u));
+    font-size: calc(12 * var(--u));
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: rgb(0 0 0 / 25%);
+    transition:
+      opacity 0.4s var(--sim-ease),
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .sim-enter:hover,
+  .sim-enter:focus-visible {
+    color: #000;
+    background: #fff;
+  }
+
+  /* ---- 3. the view ---- */
+
+  .sim-view {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--sim-ease);
+  }
+
+  &[data-state='view'] .sim-view {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sim-look {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .sim-look:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -6px;
+  }
+
+  &.is-dragging .sim-look {
+    cursor: grabbing;
+  }
+
+  .sim-now {
+    position: absolute;
+    left: 50%;
+    bottom: calc(190 * var(--u));
+    width: max-content;
+    max-width: calc(100% - 32px);
+    text-align: center;
+    translate: -50% 0;
+    pointer-events: none;
+
+    @media (width >= 900px) {
+      bottom: calc(145 * var(--u));
+    }
+  }
+
+  .sim-now-label {
+    font-size: calc(13 * var(--u));
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    opacity: 0.9;
+
+    @media (width >= 900px) {
+      font-size: calc(14 * var(--u));
+    }
+  }
+
+  .sim-now-title {
+    margin-top: calc(6 * var(--u));
+    font-family: var(--font-family-display);
+    font-size: calc(28 * var(--u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+    text-transform: uppercase;
+
+    @media (width >= 900px) {
+      font-size: calc(40 * var(--u));
+    }
+  }
+
+  /* the thumbnails, with an arrow either side, in a frosted bar */
+  .sim-strip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(110 * var(--u) + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    padding: calc(6 * var(--u)) calc(8 * var(--u));
+    border-radius: calc(14 * var(--u));
+    background: var(--sim-glass);
+    translate: -50% 0;
+    backdrop-filter: blur(16px);
+
+    @media (width >= 900px) {
+      bottom: calc(58 * var(--u));
+      gap: calc(12 * var(--u));
+      padding: calc(6 * var(--u)) calc(10 * var(--u));
+    }
+  }
+
+  .sim-thumbs {
+    display: flex;
+    gap: calc(4 * var(--u));
+  }
+
+  .sim-thumb {
+    width: calc(48 * var(--u));
+    height: calc(46 * var(--u));
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: calc(8 * var(--u));
+    opacity: 0.7;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .sim-thumb:hover,
+  .sim-thumb[aria-current='true'] {
+    opacity: 1;
+  }
+
+  .sim-thumb[aria-current='true'] {
+    border-color: #fff;
+  }
+
+  .sim-thumb picture,
+  .sim-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sim-button {
+    display: grid;
+    place-items: center;
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+    border-radius: calc(10 * var(--u));
+    transition: background-color 0.2s ease;
+  }
+
+  .sim-button:hover,
+  .sim-button:focus-visible {
+    background: var(--sim-glass-light);
+  }
+
+  .sim-icon,
+  .sim-icon svg {
+    display: block;
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+  }
+
+  /* reset, full screen and exit, down the left */
+  .sim-tools {
+    position: absolute;
+    top: 50%;
+    left: calc(16 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    translate: 0 -50%;
+
+    @media (width >= 900px) {
+      left: calc(56 * var(--u));
+    }
+  }
+
+  .sim-tools .sim-button {
+    width: calc(40 * var(--u));
+    height: calc(40 * var(--u));
+    background: var(--sim-glass-light);
+    backdrop-filter: blur(12px);
+  }
+
+  .sim-tools .sim-button:hover,
+  .sim-tools .sim-button:focus-visible {
+    background: rgb(255 255 255 / 24%);
+  }
+
+  /* the 360° dial, bottom left; its needle turns with the view */
+  .sim-dial {
+    position: absolute;
+    left: calc(16 * var(--u));
+    bottom: calc(40 * var(--u) + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    pointer-events: none;
+
+    @media (width >= 900px) {
+      left: calc(56 * var(--u));
+      bottom: calc(58 * var(--u));
+    }
+  }
+
+  .sim-dial-face,
+  .sim-dial-face svg {
+    display: block;
+    width: calc(56 * var(--u));
+    height: calc(56 * var(--u));
+
+    @media (width >= 900px) {
+      width: calc(62 * var(--u));
+      height: calc(62 * var(--u));
+    }
+  }
+
+  .sim-dial-face circle {
+    fill: rgb(0 0 0 / 35%);
+    stroke: rgb(255 255 255 / 35%);
+  }
+
+  .sim-dial-ticks {
+    stroke: rgb(255 255 255 / 55%);
+    stroke-width: 1;
+  }
+
+  .sim-dial-needle {
+    fill: #fff;
+    transform: rotate(var(--sim-dial));
+    transform-origin: 32px 32px;
+  }
+
+  &.is-gliding .sim-dial-needle {
+    transition: transform 0.9s var(--sim-ease);
+  }
+
+  .sim-dial-text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--u));
+  }
+
+  .sim-dial-deg {
+    font-family: var(--font-family-display);
+    font-size: calc(20 * var(--u));
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+
+    @media (width >= 900px) {
+      font-size: calc(24 * var(--u));
+    }
+  }
+
+  .sim-dial-hint {
+    font-size: calc(12 * var(--u));
+    opacity: 0.8;
+
+    @media (width >= 900px) {
+      font-size: calc(13 * var(--u));
+    }
+  }
+
+  &.is-fullscreen {
+    height: 100vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .interactive-showcase.simulation :is(.sim-scene, .sim-scene img, .sim-card, .sim-picker, .sim-view) {
+    transition: none;
+  }
+}

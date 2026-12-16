@@ -41,11 +41,21 @@
           "component": "select",
           "name": "classes",
           "label": "Theme",
-          "description": "Dark: white on black, as the pre-reserve form. Light: dark on white.",
+          "description": "Dark: white on black, as the pre-reserve form. Light: dark on white. Visit: Book a slot at an Experience Centre (centre, date and time, details, check); items of type Centre, the Car image as the centre photo, the Data-protection notice under the last two steps.",
           "value": "",
           "options": [
-            { "name": "Dark", "value": "" },
-            { "name": "Light", "value": "light" }
+            {
+              "name": "Dark",
+              "value": ""
+            },
+            {
+              "name": "Light",
+              "value": "light"
+            },
+            {
+              "name": "Visit (Book a slot)",
+              "value": "visit"
+            }
           ]
         },
         {
@@ -116,6 +126,10 @@
             {
               "name": "Exterior colour (a swatch)",
               "value": "colour"
+            },
+            {
+              "name": "Centre",
+              "value": "centre"
             }
           ]
         },
@@ -125,7 +139,7 @@
           "name": "optionName",
           "label": "Name",
           "required": true,
-          "description": "e.g. JSW COMBAT PHEV JX7, or Nubra Grey"
+          "description": "e.g. JSW COMBAT PHEV JX7, or Nubra Grey Centre: the city, e.g. Gurgaon."
         },
         {
           "component": "text",
@@ -167,7 +181,57 @@
           "valueType": "string",
           "name": "line",
           "label": "Hint line",
-          "description": "Models only: shown under the tabs, e.g. Plug-in hybrid · EMI from ₹34,999/month"
+          "description": "Models only: shown under the tabs, e.g. Plug-in hybrid · EMI from ₹34,999/month Centre: its card's line, e.g. Golf Course Road, Gurgaon. Open daily, 10 AM to 7 PM."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "centreName",
+          "label": "Centre name",
+          "description": "Centre only, e.g. Gurgaon Experience Centre (shown on the map and in the booking).",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "centre"
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "address",
+          "label": "Address",
+          "description": "Centre only, e.g. Golf Course Road, Sector 54, Gurgaon 122011.",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "centre"
+            ]
+          }
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "location",
+          "label": "Map location",
+          "description": "Centre only: latitude, longitude, e.g. 28.4372, 77.1015.",
+          "condition": {
+            "===": [
+              {
+                "var": "type"
+              },
+              "centre"
+            ]
+          },
+          "valueFormat": "regexp",
+          "validation": {
+            "regExp": "^\\s*-?\\d{1,2}(\\.\\d+)?\\s*,\\s*-?\\d{1,3}(\\.\\d+)?\\s*$",
+            "customErrorMsg": "Write it as latitude, longitude, e.g. 28.4372, 77.1015."
+          }
         }
       ]
     }

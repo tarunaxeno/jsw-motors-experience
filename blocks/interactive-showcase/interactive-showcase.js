@@ -622,6 +622,15 @@ function combatViewMotion({
  * @param {Element} block The block element
  */
 export default async function decorate(block) {
+  // Simulation style: its own layout from the same fields (interactive-showcase-simulation.js)
+  if (block.classList.contains('simulation')) {
+    const [{ default: decorateSimulation }] = await Promise.all([
+      import('./interactive-showcase-simulation.js'),
+      loadCSS(`${window.hlx.codeBasePath}/blocks/interactive-showcase/interactive-showcase-simulation.css`),
+    ]);
+    decorateSimulation(block);
+    return;
+  }
   instance += 1;
   const id = `interactive-showcase-${instance}`;
   const section = block.closest('.section');

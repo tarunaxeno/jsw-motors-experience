@@ -1,0 +1,22 @@
+{
+  "variantName": "hero",
+  "baseBlock": "hero",
+  "canonicalModel": "hero",
+  "visualCharacteristics": "Full-screen background image or video with the heading, text and buttons over it. The Experience Center style adds a frosted-glass upcoming-event card on the right that opens a second after load (the buttons glide under the text) and, when clicked, shrinks its image to a banner and lists every event with a See all events link.",
+  "contentPattern": "Hero fields: Background Image or Video (Desktop / Mobile), Image Alt Text, Text (eyebrow paragraph, Heading 1, paragraph, buttons), See All Events Link and Label (Experience Center). Child items: Hero Slide (Carousel, Tech Slides, Statement) or Hero Event (Experience Center: image, ALT text, city, date, time, title, venue; the first is the featured event).",
+  "options": [
+    { "class": "editorial", "label": "Editorial" },
+    { "class": "teaser", "label": "Teaser" },
+    { "class": "showcase", "label": "Showcase" },
+    { "class": "carousel", "label": "Carousel" },
+    { "class": "intro", "label": "Intro" },
+    { "class": "statement", "label": "Statement" },
+    { "class": "tech-slides", "label": "Tech Slides" },
+    { "class": "product", "label": "Product" },
+    { "class": "dealer", "label": "Dealer" },
+    { "class": "experience", "label": "Experience Center" }
+  ],
+  "memberVariantIds": [],
+  "usage": "First section of a page. Experience Center: the experience centre landing page, with its upcoming events.",
+  "reuseGuidance": "Pick a Style for the layout. Experience Center needs at least one Hero Event for its card; without any it stays a plain hero with the buttons bottom right."
+}

@@ -412,6 +412,21 @@
           }
         },
         {
+          "title": "Hero Event",
+          "id": "hero-event",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Hero Event",
+                  "model": "hero-event"
+                }
+              }
+            }
+          }
+        },
+        {
           "title": "Hero Slide",
           "id": "hero-slide",
           "plugins": {

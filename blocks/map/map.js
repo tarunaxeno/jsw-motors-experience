@@ -108,6 +108,44 @@ async function showMap(block, key) {
 }
 
 /**
+ * A map of a given place, for other blocks (e.g. the Test Drive block's Visit style): the same
+ * Mappls map, centred on the place, with no marker of its own (the caller draws its pin and
+ * label over the centre).
+ * @param {Element} container where the map is drawn (it fills it)
+ * @param {{lat: number, lng: number}} position
+ * @returns {Promise<{moveTo: Function}|null>} moves the map to another place; null without a
+ *   key, or when the map can't load
+ */
+export async function showPlace(container, position) {
+  const key = await mapKey();
+  if (!key) return null;
+  const canvas = document.createElement('div');
+  canvas.className = 'map-canvas';
+  canvas.id = `map-${Math.random().toString(36).slice(2, 8)}`;
+  container.append(canvas);
+  try {
+    await loadScript(`${SDK}${encodeURIComponent(key)}`, { referrerpolicy: 'origin' });
+    const mappls = await sdkReady();
+    const map = new mappls.Map(canvas.id, {
+      center: position,
+      zoom: ZOOM,
+      zoomControl: false,
+      fullscreenControl: false,
+    });
+    await new Promise((resolve, reject) => {
+      map.addListener('load', resolve);
+      setTimeout(() => reject(new Error('Mappls map timed out')), LOAD_MS);
+    });
+    return { moveTo: (to) => (map.setCenter ? map.setCenter(to) : map.panTo?.(to)) };
+  } catch (error) {
+    canvas.remove();
+    // eslint-disable-next-line no-console
+    console.warn('map:', error.message);
+    return null;
+  }
+}
+
+/**
  * Map: a Mappls vector map in the Sublime Grey style, centred on the visitor's location.
  * @param {Element} block
  */

@@ -24,6 +24,16 @@ main > .section.test-drive-container > .test-drive-wrapper {
   padding: 0;
 }
 
+/* the Visit style (test-drive-visit.css): white, and no outline of the test drive form; its
+   authored rows wait, unseen, for its script */
+main > .section.test-drive-container:has(.test-drive.visit) {
+  background: #fff;
+}
+
+.test-drive.visit:not(.is-ready) > div {
+  display: none;
+}
+
 /* ---------- skeleton ----------
    Until test-drive.js has built the form (it adds .reserve-flow), the block shows the form's
    outline from this file alone, which arrives well before the script: the car band and the
@@ -37,7 +47,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
   display: flex !important;
 }
 
-.test-drive:not(.reserve-flow) {
+.test-drive:not(.reserve-flow, .visit) {
   --td-sk-r3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='3'/%3E%3C/svg%3E");
   --td-sk-r4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='4'/%3E%3C/svg%3E");
   --td-sk-r8: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='8'/%3E%3C/svg%3E");
@@ -51,12 +61,12 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 }
 
 /* the authored rows wait, unseen, for the script */
-.test-drive:not(.reserve-flow) > div {
+.test-drive:not(.reserve-flow, .visit) > div {
   display: none;
 }
 
-.test-drive:not(.reserve-flow)::before,
-.test-drive:not(.reserve-flow)::after {
+.test-drive:not(.reserve-flow, .visit)::before,
+.test-drive:not(.reserve-flow, .visit)::after {
   content: '';
   display: block;
   background-size: 200% 100%;
@@ -66,7 +76,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 /* the car band, as .reserve-flow-media on phones here (a 236px car below the header, 12px under
    it), with its slim price card (20px in, 10px up, 60px); the card layer stays put while the
    shimmer under it moves */
-.test-drive:not(.reserve-flow)::before {
+.test-drive:not(.reserve-flow, .visit)::before {
   --td-sk-card: 20px calc(100% - 10px);
 
   flex: 0 0 auto;
@@ -82,7 +92,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 /* the Verify step, as .reserve-flow-panel (padding 36px 20px 48px); the stepper's circles sit
    centred in quarters: a p% position puts p% of the shape at p% of the row, so each is moved by
    p × its size - half its size (26px: -9.75, -3.25, 3.25, 9.75) */
-.test-drive:not(.reserve-flow)::after {
+.test-drive:not(.reserve-flow, .visit)::after {
   height: 509px;
   margin: 20px 20px 48px;
   background-image: linear-gradient(100deg, rgb(255 255 255 / 8%) 40%, rgb(255 255 255 / 16%) 50%, rgb(255 255 255 / 8%) 60%);
@@ -112,11 +122,11 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 
 /* short phones: the smaller car, and no "Step 1 of 4" line (everything under it 26px higher) */
 @media (width < 900px) and (height < 620px) {
-  .test-drive:not(.reserve-flow)::before {
+  .test-drive:not(.reserve-flow, .visit)::before {
     height: calc(188px + var(--nav-offset, 91px) - 32px);
   }
 
-  .test-drive:not(.reserve-flow)::after {
+  .test-drive:not(.reserve-flow, .visit)::after {
     height: 483px;
     mask-image:
       var(--td-sk-r4),
@@ -164,7 +174,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 
 @media (width >= 900px) {
   /* as the desktop .reserve-flow: the car column (46.8%) pinned, the form beside it */
-  .test-drive:not(.reserve-flow) {
+  .test-drive:not(.reserve-flow, .visit) {
     display: grid;
     grid-template-columns: 46.8% 1fr;
     align-items: start;
@@ -172,7 +182,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
   }
 
   /* the price card 6% in (36px on the 1280 frame), 36px up, at most 527px wide */
-  .test-drive:not(.reserve-flow)::before {
+  .test-drive:not(.reserve-flow, .visit)::before {
     --td-sk-card: 36px calc(100% - 36px);
 
     position: sticky;
@@ -187,7 +197,7 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 
   /* the panel's padding (under the floating header, 12% from the car) and the form's 511px;
      no "Step 1 of 4" line here: the names sit under the circles (64px: -24, -8, 8, 24) */
-  .test-drive:not(.reserve-flow)::after {
+  .test-drive:not(.reserve-flow, .visit)::after {
     max-width: 511px;
     height: 512px;
     margin: calc(var(--nav-offset, 78px) + 32px) 48px 108px 12%;
@@ -219,8 +229,8 @@ main > .section.test-drive-container:not([data-section-status="loaded"]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .test-drive:not(.reserve-flow)::before,
-  .test-drive:not(.reserve-flow)::after,
+  .test-drive:not(.reserve-flow, .visit)::before,
+  .test-drive:not(.reserve-flow, .visit)::after,
   .test-drive .td-skel {
     animation: none;
   }
